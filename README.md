@@ -14,3 +14,17 @@ or if on Linux, using the distro package manager, e.g. `yum install maven` or
 `apt-get install maven`.
 3. Run the appropriate release script in the `integration-preview` branch.
 4. Follow [installation instructions] in the included PDF manual for further steps.
+
+This is the overall idea of the branches:
+
+```
+master
+|
++--- refactorings
+          |
+          +--- feature commit 1
+          |
+          +--- feature commit 2
+                    |
+                    +--- ...
+```
