@@ -26,7 +26,7 @@ BOLD_CYAN='\033[1;36m'
 RESET='\033[0m'
 
 PREVIEW_BRANCH="integration-preview"
-BASE_BRANCH="origin/master"
+BASE_BRANCH="origin/refactorings"
 
 # --------------------------------------------------
 # Generate combined Markdown documentation
