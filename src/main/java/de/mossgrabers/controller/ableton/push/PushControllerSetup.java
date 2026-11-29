@@ -671,7 +671,9 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
                     return modeManager.isActive (Modes.VOLUME, Modes.CROSSFADER);
             });
             this.addButton (ButtonID.PAN_SEND, "Pan/Send", new PanSendCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_PAN_SEND, () -> {
-                    return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
+                    return modeManager.isActive (Modes.PAN)
+                            || Modes.isSendMode (modeManager.getActiveID ())
+                            || (this.configuration.isPanSendButtonFxVolumeEnabled () && this.model.isEffectTrackBankActive ());
             });
             this.addButton (ButtonID.SETUP, "User", new SetupCommand (this.pushVersion, this.model, surface), PushControlSurface.PUSH_BUTTON_USER_MODE, () -> {
                     return modeManager.isActive (Modes.USER, Modes.CONFIGURATION);
