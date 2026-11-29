@@ -680,7 +680,11 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
                     return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
             });
             this.addButton (ButtonID.SETUP, "User", new SetupCommand (this.pushVersion, this.model, surface), PushControlSurface.PUSH_BUTTON_USER_MODE, () -> {
-                    return modeManager.isActive (Modes.USER, Modes.CONFIGURATION);
+                if (modeManager.isActive (Modes.CONFIGURATION))
+                    return true;
+                if (!modeManager.isActive (Modes.USER))
+                    return false;
+                return !this.configuration.isScaleButtonTrackRemoteEnabled () || !((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
             });
         }
         else
