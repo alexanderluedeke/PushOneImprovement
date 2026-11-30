@@ -636,13 +636,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         this.addButton (ButtonID.MUTE, "Mute", new MuteCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_MUTE, this::getMuteState, PushColorManager.PUSH_BUTTON_STATE_MUTE_ON, PushColorManager.PUSH_BUTTON_STATE_MUTE_HI);
         this.addButton (ButtonID.SOLO, "Solo", new SoloCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SOLO, this::getSoloState, PushColorManager.PUSH_BUTTON_STATE_SOLO_ON, PushColorManager.PUSH_BUTTON_STATE_SOLO_HI);
-        this.addButton (ButtonID.SCALES, "Scale", new ScalesCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SCALES, () -> {
-            if (modeManager.isActive (Modes.SCALES))
-                return true;
-            if (!this.configuration.isScaleButtonTrackRemoteEnabled () || !modeManager.isActive (Modes.USER))
-                return false;
-            return ((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
-        });
+        this.addButton (ButtonID.SCALES, "Scale", new ScalesCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SCALES, this::isScaleButtonActive);
         this.addButton (ButtonID.ACCENT, "Accent", new AccentCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_ACCENT, this.configuration::isAccentActive);
         this.addButton (ButtonID.ADD_EFFECT, "Add Device", new PushAddEffectCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_ADD_EFFECT);
         this.addButton (ButtonID.ADD_TRACK, "Add Track", new ModeSelectCommand<> (this.model, surface, Modes.ADD_TRACK), isPush3 ? PushControlSurface.PUSH_BUTTON_ADD : PushControlSurface.PUSH_BUTTON_ADD_TRACK);
@@ -676,16 +670,8 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
             this.addButton (ButtonID.VOLUME, "Volume", new VolumeCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_VOLUME, () -> {
                 return modeManager.isActive (Modes.VOLUME, Modes.CROSSFADER);
             });
-            this.addButton (ButtonID.PAN_SEND, "Pan/Send", new PanSendCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_PAN_SEND, () -> {
-                return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
-            });
-            this.addButton (ButtonID.SETUP, "User", new SetupCommand (this.pushVersion, this.model, surface), PushControlSurface.PUSH_BUTTON_USER_MODE, () -> {
-                if (modeManager.isActive (Modes.CONFIGURATION))
-                    return true;
-                if (!modeManager.isActive (Modes.USER))
-                    return false;
-                return !this.configuration.isScaleButtonTrackRemoteEnabled () || !((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
-            });
+            this.addButton (ButtonID.PAN_SEND, "Pan/Send", new PanSendCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_PAN_SEND, this::isPanSendButtonActive);
+            this.addButton (ButtonID.SETUP, "User", new SetupCommand (this.pushVersion, this.model, surface), PushControlSurface.PUSH_BUTTON_USER_MODE, this::isUserButtonActive);
         }
         else
         {
@@ -1104,6 +1090,20 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    private boolean isScaleButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+
+        if (modeManager.isActive (Modes.SCALES))
+            return true;
+
+        if (!this.configuration.isScaleButtonTrackRemoteEnabled () || !modeManager.isActive (Modes.USER))
+            return false;
+
+        return ((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
+    }
+
+
     private void updateRibbonMode ()
     {
         final PushControlSurface surface = this.getSurface ();
@@ -1124,6 +1124,21 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    private boolean isUserButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+
+        if (modeManager.isActive (Modes.CONFIGURATION))
+            return true;
+
+        if (!modeManager.isActive (Modes.USER))
+            return false;
+
+        return !this.configuration.isScaleButtonTrackRemoteEnabled ()
+                || !((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
+    }
+
+
     private boolean getMuteState ()
     {
         if (this.configuration.getLockState () == LockState.MUTE)
@@ -1138,6 +1153,13 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         }
         final ITrack selTrack = modeManager.isActive (Modes.MASTER) ? this.model.getMasterTrack () : this.model.getCursorTrack ();
         return selTrack.isMute ();
+    }
+
+
+    private boolean isPanSendButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
     }
 
 
