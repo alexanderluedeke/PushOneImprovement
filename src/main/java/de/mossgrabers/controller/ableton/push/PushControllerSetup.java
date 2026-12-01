@@ -1128,6 +1128,21 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    private boolean isUserButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+
+        if (modeManager.isActive (Modes.CONFIGURATION))
+            return true;
+
+        if (!modeManager.isActive (Modes.USER))
+            return false;
+
+        return !this.configuration.isScaleButtonTrackRemoteEnabled ()
+                || !((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
+    }
+
+
     /**
      * Register a Mute or Solo button with project-wide status feedback.
      *
@@ -1194,20 +1209,5 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
             return MUTE_SOLO_LED_STEADY;
 
         return this.model.getProject ().hasSolo () ? MUTE_SOLO_LED_SLOW_BLINK : MUTE_SOLO_LED_OFF;
-    }
-
-
-    private boolean isUserButtonActive ()
-    {
-        final ModeManager modeManager = this.getSurface ().getModeManager ();
-
-        if (modeManager.isActive (Modes.CONFIGURATION))
-            return true;
-
-        if (!modeManager.isActive (Modes.USER))
-            return false;
-
-        return !this.configuration.isScaleButtonTrackRemoteEnabled ()
-                || !((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
     }
 }
