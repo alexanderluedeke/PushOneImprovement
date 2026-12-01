@@ -1180,6 +1180,13 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    private boolean isPanSendButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
+    }
+
+
     private int getSoloLedState ()
     {
         // The active mode always takes precedence over the project's solo state.
@@ -1202,12 +1209,5 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         return !this.configuration.isScaleButtonTrackRemoteEnabled ()
                 || !((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
-    }
-
-
-    private boolean isPanSendButtonActive ()
-    {
-        final ModeManager modeManager = this.getSurface ().getModeManager ();
-        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
     }
 }
