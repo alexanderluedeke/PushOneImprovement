@@ -124,8 +124,8 @@ for branch in $(git for-each-ref \
         printf "${BOLD_RED}ERROR: Could not merge '$branch'.${RESET}\n"
         echo "Resetting '$PREVIEW_BRANCH' to '$BASE_BRANCH'..."
 
-        git merge --abort 2>/dev/null || true
-        git reset --hard "$BASE_BRANCH"
+        echo git merge --abort 2>/dev/null || true
+        echo git reset --hard "$BASE_BRANCH"
 
         echo "Fix the problem in the feature branch, push it, and run this script again."
         exit 1
