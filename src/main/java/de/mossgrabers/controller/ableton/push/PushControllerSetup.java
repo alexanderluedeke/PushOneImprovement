@@ -1143,6 +1143,13 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    private boolean isPanSendButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
+    }
+
+
     /**
      * Register a Mute or Solo button with project-wide status feedback.
      *
@@ -1192,13 +1199,6 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
             return MUTE_SOLO_LED_STEADY;
 
         return this.model.getProject ().hasMute () ? MUTE_SOLO_LED_SLOW_BLINK : MUTE_SOLO_LED_OFF;
-    }
-
-
-    private boolean isPanSendButtonActive ()
-    {
-        final ModeManager modeManager = this.getSurface ().getModeManager ();
-        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
     }
 
 
