@@ -144,4 +144,4 @@ generate_markdown_docs
 echo
 printf "${BOLD_GREEN}Done!${RESET} Build the Bitwig extension and test the features on '$PREVIEW_BRANCH'.\n"
 printf "After successful testing, push the integration-preview with:\n"
-printf "  git push ${BOLD_RED}--force-with-lease${RESET} -u origin $PREVIEW_BRANCH\n"
+printf "  git push ${BOLD_YELLOW}--force-with-lease${RESET} -u origin $PREVIEW_BRANCH\n"
