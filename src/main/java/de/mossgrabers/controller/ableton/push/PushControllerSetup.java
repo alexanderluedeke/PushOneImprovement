@@ -1122,6 +1122,13 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    private boolean isPanSendButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
+    }
+
+
     private boolean getMuteState ()
     {
         if (this.configuration.getLockState () == LockState.MUTE)
@@ -1136,13 +1143,6 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         }
         final ITrack selTrack = modeManager.isActive (Modes.MASTER) ? this.model.getMasterTrack () : this.model.getCursorTrack ();
         return selTrack.isMute ();
-    }
-
-
-    private boolean isPanSendButtonActive ()
-    {
-        final ModeManager modeManager = this.getSurface ().getModeManager ();
-        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
     }
 
 
