@@ -1144,7 +1144,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         return modeManager.isActive (Modes.PAN)
                 || Modes.isSendMode (modeManager.getActiveID ())
-                || (this.configuration.isPanSendButtonFxVolumeEnabled () && this.model.isEffectTrackBankActive ());
+                || (this.configuration.isPanSendButtonFxVolumeEnabled () && this.model.isEffectTrackBankActive () && modeManager.isActive (Modes.VOLUME));
     }
 
 
