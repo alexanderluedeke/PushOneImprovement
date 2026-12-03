@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
 
 # What it does:
-  #1. Fetches the latest remote branches.
-  #2. Checks out and resets integration-preview.
-  #3. Finds all remote branches under origin/features/.
-  #4. Merges them alphabetically (your 01.0–11.0 naming makes this convenient).
-  #5. Generate markdown docs.
-  #6. Prints the final message.
-  #A couple of details:
-  #- No stacked/* branches or unrelated branches are included.
-  #- No automatic push.
-  #- If a merge fails or produces conflicts, the script stops immediately. You can resolve the conflict and continue manually.
-  #After successful testing. You have to (manually):
-  #git push origin integration-preview
+  # 1. Fetches the latest remote branches.
+  # 2. Checks out and resets integration-preview.
+  # 3. Finds all remote branches under origin/features/.
+  # 4. Merges them alphabetically (your 01.0–11.0 naming makes this convenient).
+  # 5. Generate markdown docs.
+  # 6. Prints the final message.
+  # A couple of details:
+  # - No stacked/* branches or unrelated branches are included.
+  # - No automatic push.
+  # - If a merge fails or produces conflicts, the script stops immediately. You can resolve the conflict and continue manually.
+  # After successful testing. You have to (manually):
+  # git push origin integration-preview
 
-#!/usr/bin/env bash
 set -e
 
 # Terminal colors
