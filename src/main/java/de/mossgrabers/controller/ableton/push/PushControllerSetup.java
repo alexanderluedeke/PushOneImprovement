@@ -273,7 +273,9 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     private boolean isVolumeButtonActive ()
     {
         final ModeManager modeManager = this.getSurface ().getModeManager ();
-        return modeManager.isActive (Modes.VOLUME, Modes.CROSSFADER);
+        return modeManager.isActive (Modes.CROSSFADER)
+                || (modeManager.isActive (Modes.VOLUME)
+                        && !(this.configuration.isPanSendButtonFxVolumeEnabled () && this.model.isEffectTrackBankActive ()));
     }
 
 
@@ -1126,7 +1128,6 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
             surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_PITCHBEND);
     }
 
-
     private boolean isUserButtonActive ()
     {
         return this.getSurface ().getModeManager ().isActive (Modes.USER, Modes.CONFIGURATION);
@@ -1153,7 +1154,10 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     private boolean isPanSendButtonActive ()
     {
         final ModeManager modeManager = this.getSurface ().getModeManager ();
-        return modeManager.isActive (Modes.PAN) || Modes.isSendMode (modeManager.getActiveID ());
+
+        return modeManager.isActive (Modes.PAN)
+                || Modes.isSendMode (modeManager.getActiveID ())
+                || (this.configuration.isPanSendButtonFxVolumeEnabled () && this.model.isEffectTrackBankActive () && modeManager.isActive (Modes.VOLUME));
     }
 
 
