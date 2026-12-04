@@ -667,9 +667,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         if (this.pushVersion == PushVersion.VERSION_1)
         {
-            this.addButton (ButtonID.VOLUME, "Volume", new VolumeCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_VOLUME, () -> {
-                    return modeManager.isActive (Modes.VOLUME, Modes.CROSSFADER);
-            });
+            this.addButton (ButtonID.VOLUME, "Volume", new VolumeCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_VOLUME, this::isVolumeButtonActive);
             this.addButton (ButtonID.PAN_SEND, "Pan/Send", new PanSendCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_PAN_SEND, this::isPanSendButtonActive);
             this.addButton (ButtonID.SETUP, "User", new SetupCommand (this.pushVersion, this.model, surface), PushControlSurface.PUSH_BUTTON_USER_MODE, this::isUserButtonActive);
         }
@@ -1135,6 +1133,18 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         }
         final ITrack selTrack = modeManager.isActive (Modes.MASTER) ? this.model.getMasterTrack () : this.model.getCursorTrack ();
         return selTrack.isMute ();
+    }
+
+
+    private boolean isVolumeButtonActive ()
+    {
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+
+        // FX-track volume is indicated by Pan/Send, not by Volume.
+        return modeManager.isActive (Modes.VOLUME, Modes.CROSSFADER)
+                && !(this.configuration.isPanSendButtonFxVolumeEnabled ()
+                        && this.model.isEffectTrackBankActive ()
+                        && modeManager.isActive (Modes.VOLUME));
     }
 
 
