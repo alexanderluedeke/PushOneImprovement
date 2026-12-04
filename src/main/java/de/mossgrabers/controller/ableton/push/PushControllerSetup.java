@@ -273,7 +273,9 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     private boolean isVolumeButtonActive ()
     {
         final ModeManager modeManager = this.getSurface ().getModeManager ();
-        return modeManager.isActive (Modes.VOLUME, Modes.CROSSFADER);
+        return modeManager.isActive (Modes.CROSSFADER)
+                || (modeManager.isActive (Modes.VOLUME)
+                        && !(this.configuration.isPanSendButtonFxVolumeEnabled () && this.model.isEffectTrackBankActive ()));
     }
 
 
