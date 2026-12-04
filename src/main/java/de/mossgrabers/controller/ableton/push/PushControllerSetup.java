@@ -1109,7 +1109,15 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
     private boolean isScaleButtonActive ()
     {
-        return this.getSurface ().getModeManager ().isActive (Modes.SCALES);
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+
+        if (modeManager.isActive (Modes.SCALES))
+            return true;
+
+        if (!this.configuration.isScaleButtonTrackRemoteEnabled () || !modeManager.isActive (Modes.USER))
+            return false;
+
+        return ((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
     }
 
 
@@ -1134,7 +1142,16 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
     private boolean isUserButtonActive ()
     {
-        return this.getSurface ().getModeManager ().isActive (Modes.USER, Modes.CONFIGURATION);
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+
+        if (modeManager.isActive (Modes.CONFIGURATION))
+            return true;
+
+        if (!modeManager.isActive (Modes.USER))
+            return false;
+
+        return !this.configuration.isScaleButtonTrackRemoteEnabled ()
+                || !((UserMode) modeManager.get (Modes.USER)).isTrackMode ();
     }
 
 
