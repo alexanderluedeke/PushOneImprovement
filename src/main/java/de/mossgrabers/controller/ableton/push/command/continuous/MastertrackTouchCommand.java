@@ -5,6 +5,7 @@
 package de.mossgrabers.controller.ableton.push.command.continuous;
 
 import de.mossgrabers.controller.ableton.push.PushConfiguration;
+import de.mossgrabers.controller.ableton.push.controller.Push1Display;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.framework.command.core.AbstractTriggerCommand;
 import de.mossgrabers.framework.controller.ButtonID;
@@ -43,6 +44,10 @@ public class MastertrackTouchCommand extends AbstractTriggerCommand<PushControlS
     public void execute (final ButtonEvent event, final int velocity)
     {
         final boolean isTouched = event != ButtonEvent.UP;
+
+        // Push 1: the master volume indicator is only shown while the knob is touched
+        if (!this.surface.getConfiguration ().isPushModern () && this.surface.getTextDisplay () instanceof final Push1Display push1Display)
+            push1Display.setVolumeIndicatorTouched (isTouched);
 
         // Avoid accidentally leaving the browser
         final ModeManager modeManager = this.surface.getModeManager ();
