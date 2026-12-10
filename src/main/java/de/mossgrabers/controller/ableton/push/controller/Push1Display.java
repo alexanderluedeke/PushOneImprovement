@@ -105,9 +105,9 @@ public class Push1Display extends AbstractTextDisplay
 
 
     /**
-     * Show the volume of the given channel on the right edge of the display: a vertical bar in the
-     * last column and the volume value in the top row. Only has an effect while the knob is
-     * touched, see {@link #setVolumeIndicatorTouched(boolean)}.
+     * Show the volume of the given channel: its value in the top right corner of the display, and
+     * as a meter on the scene buttons (see PushControllerSetup). Only has an effect while the knob
+     * is touched, see {@link #setVolumeIndicatorTouched(boolean)}.
      *
      * @param channel The channel whose volume to show
      */
@@ -118,6 +118,17 @@ public class Push1Display extends AbstractTextDisplay
     }
 
 
+    /**
+     * Get the channel whose volume is currently shown.
+     *
+     * @return The channel, or null if the volume indicator is not shown
+     */
+    public IChannel getVolumeIndicatorChannel ()
+    {
+        return this.volumeIndicatorChannel;
+    }
+
+
     /** {@inheritDoc} */
     @Override
     public ITextDisplay done (final int row)
@@ -125,35 +136,26 @@ public class Push1Display extends AbstractTextDisplay
         super.done (row);
 
         final IChannel channel = this.volumeIndicatorChannel;
-        if (channel != null)
-            this.message[row] = this.addVolumeIndicator (row, this.message[row], channel);
+        if (channel != null && row == 0)
+            this.message[row] = this.addVolumeValue (this.message[row], channel);
         return this;
     }
 
 
     /**
-     * Draw the volume indicator over the right edge of a row. The bar has 4 segments, filled from
-     * the bottom row upwards.
+     * Draw the volume value over the right end of the top row, with a blank in front of it to
+     * separate it from the mode's content.
      *
-     * @param row The row
-     * @param text The text of the row
+     * @param text The text of the top row
      * @param channel The channel whose volume to show
-     * @return The text with the indicator
+     * @return The text with the volume value
      */
-    private String addVolumeIndicator (final int row, final String text, final IChannel channel)
+    private String addVolumeValue (final String text, final IChannel channel)
     {
-        final int filledSegments = Math.clamp (Math.round (4.0 * channel.getVolume () / this.maxParameterValue), 0, 4);
-        final String segment = 3 - row < filledSegments ? BARS_TWO : BARS_NON;
-
         final String line = StringUtils.pad (text, this.noOfCharacters);
-        if (row != 0)
-            return line.substring (0, this.noOfCharacters - 1) + segment;
-
-        // Top row: " <value> " in front of the bar
         final String value = StringUtils.pad (channel.getVolumeStr (VOLUME_TEXT_LENGTH), VOLUME_TEXT_LENGTH).trim ();
         final String rightAligned = " ".repeat (VOLUME_TEXT_LENGTH - value.length ()) + value;
-        final int start = this.noOfCharacters - VOLUME_TEXT_LENGTH - 3;
-        return line.substring (0, start) + " " + rightAligned + " " + segment;
+        return line.substring (0, this.noOfCharacters - VOLUME_TEXT_LENGTH - 1) + " " + rightAligned;
     }
 
 

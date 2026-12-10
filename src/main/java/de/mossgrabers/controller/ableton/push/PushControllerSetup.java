@@ -135,6 +135,7 @@ import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.ModelSetup;
 import de.mossgrabers.framework.daw.clip.INoteClip;
+import de.mossgrabers.framework.daw.data.IChannel;
 import de.mossgrabers.framework.daw.data.ICursorDevice;
 import de.mossgrabers.framework.daw.data.ILayer;
 import de.mossgrabers.framework.daw.data.ITrack;
@@ -607,7 +608,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
             final ButtonID row2ButtonID = ButtonID.get (ButtonID.ROW2_1, i);
             this.addButton (row2ButtonID, "Row 2: " + (i + 1), new ButtonRowModeCommand<> (1, i, this.model, surface), PushControlSurface.PUSH_BUTTON_ROW2_1 + i, () -> this.getModeColor (row2ButtonID));
             final ButtonID sceneButtonID = ButtonID.get (ButtonID.SCENE1, i);
-            this.addButton (sceneButtonID, "Scene " + (i + 1), new ViewButtonCommand<> (sceneButtonID, surface), PushControlSurface.PUSH_BUTTON_SCENE1 + 7 - i, () -> this.getButtonColorFromActiveView (sceneButtonID));
+            this.addButton (sceneButtonID, "Scene " + (i + 1), new ViewButtonCommand<> (sceneButtonID, surface), PushControlSurface.PUSH_BUTTON_SCENE1 + 7 - i, () -> this.getSceneButtonColor (sceneButtonID));
         }
 
         this.addButton (ButtonID.SHIFT, "Shift", new ShiftCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SHIFT);
@@ -1145,5 +1146,46 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         }
         final ITrack selTrack = modeManager.isActive (Modes.MASTER) ? this.model.getMasterTrack () : this.model.getCursorTrack ();
         return selTrack.isSolo ();
+    }
+
+
+    /**
+     * Get the color of a scene button. On Push 1, while the master volume is changed with Knob 9,
+     * the 8 scene buttons show the volume as a yellow meter instead of the view's colors.
+     *
+     * @param sceneButtonID The scene button
+     * @return The color index
+     */
+    private int getSceneButtonColor (final ButtonID sceneButtonID)
+    {
+        if (this.pushVersion == PushVersion.VERSION_1 && this.getSurface ().getTextDisplay () instanceof final Push1Display push1Display)
+        {
+            final IChannel channel = push1Display.getVolumeIndicatorChannel ();
+            if (channel != null)
+                return getVolumeMeterColor (sceneButtonID.ordinal () - ButtonID.SCENE1.ordinal (), channel.getVolume (), this.valueChanger.getUpperBound ());
+        }
+        return this.getButtonColorFromActiveView (sceneButtonID);
+    }
+
+
+    /**
+     * Get the color of one scene button of the volume meter. The meter has 16 steps and fills from
+     * the bottom button upwards: a button is bright when both of its steps are reached, dim when
+     * only the lower one is, and off otherwise.
+     *
+     * @param index The index of the scene button, 0 is the top one
+     * @param value The volume
+     * @param upperBound The upper bound of the volume
+     * @return The color index
+     */
+    private static int getVolumeMeterColor (final int index, final int value, final int upperBound)
+    {
+        final int steps = Math.clamp (Math.round (16.0 * value / upperBound), 0, 16);
+        final int fromBottom = 7 - index;
+        if (steps >= 2 * fromBottom + 2)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW_HI;
+        if (steps == 2 * fromBottom + 1)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW;
+        return PushColorManager.PUSH1_COLOR_BLACK;
     }
 }

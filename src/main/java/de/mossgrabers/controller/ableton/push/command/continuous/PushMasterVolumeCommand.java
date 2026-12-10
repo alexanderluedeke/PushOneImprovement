@@ -55,8 +55,8 @@ public class PushMasterVolumeCommand extends AbstractContinuousCommand<PushContr
 
 
     /**
-     * Push 1: show the master volume on the display while the knob is turned, unless the Master mode
-     * already shows it.
+     * Push 1: show the master volume on the display and the scene buttons while the knob is turned,
+     * unless the Master mode already shows it.
      */
     private void showVolumeIndicator ()
     {
