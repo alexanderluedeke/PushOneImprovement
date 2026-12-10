@@ -9,6 +9,7 @@ import de.mossgrabers.framework.controller.display.AbstractTextDisplay;
 import de.mossgrabers.framework.controller.display.Format;
 import de.mossgrabers.framework.controller.display.ITextDisplay;
 import de.mossgrabers.framework.daw.IHost;
+import de.mossgrabers.framework.daw.data.IChannel;
 import de.mossgrabers.framework.daw.midi.IMidiOutput;
 import de.mossgrabers.framework.utils.Pair;
 import de.mossgrabers.framework.utils.StringUtils;
@@ -56,7 +57,12 @@ public class Push1Display extends AbstractTextDisplay
         "F0 47 7F 15 1B 00 45 00 "
     };
 
+    /** Number of characters of the volume indicator text in the top row. */
+    private static final int       VOLUME_TEXT_LENGTH = 8;
+
     private final int              maxParameterValue;
+    private IChannel               volumeIndicatorChannel;
+    private boolean                isVolumeIndicatorTouched;
 
 
     /**
@@ -81,6 +87,74 @@ public class Push1Display extends AbstractTextDisplay
     public void shutdown ()
     {
         this.clear ().setBlock (1, 1, "     Please start").setBlock (1, 2, this.host.getName () + " to play...").allDone ().flush ();
+    }
+
+
+    /**
+     * Set whether the knob which controls the volume indicator is touched. Releasing the knob hides
+     * the indicator.
+     *
+     * @param isTouched True if touched
+     */
+    public void setVolumeIndicatorTouched (final boolean isTouched)
+    {
+        this.isVolumeIndicatorTouched = isTouched;
+        if (!isTouched)
+            this.volumeIndicatorChannel = null;
+    }
+
+
+    /**
+     * Show the volume of the given channel on the right edge of the display: a vertical bar in the
+     * last column and the volume value in the top row. Only has an effect while the knob is
+     * touched, see {@link #setVolumeIndicatorTouched(boolean)}.
+     *
+     * @param channel The channel whose volume to show
+     */
+    public void showVolumeIndicator (final IChannel channel)
+    {
+        if (this.isVolumeIndicatorTouched)
+            this.volumeIndicatorChannel = channel;
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public ITextDisplay done (final int row)
+    {
+        super.done (row);
+
+        final IChannel channel = this.volumeIndicatorChannel;
+        if (channel != null)
+            this.message[row] = this.addVolumeIndicator (row, this.message[row], channel);
+        return this;
+    }
+
+
+    /**
+     * Draw the volume indicator over the right edge of a row. The bar has 4 segments, filled from
+     * the bottom row upwards.
+     *
+     * @param row The row
+     * @param text The text of the row
+     * @param channel The channel whose volume to show
+     * @return The text with the indicator
+     */
+    private String addVolumeIndicator (final int row, final String text, final IChannel channel)
+    {
+        final int filledSegments = Math.clamp (Math.round (4.0 * channel.getVolume () / this.maxParameterValue), 0, 4);
+        final String segment = 3 - row < filledSegments ? BARS_TWO : BARS_NON;
+
+        final String line = StringUtils.pad (text, this.noOfCharacters);
+        // A blank in front of the bar separates it from the mode's content
+        if (row != 0)
+            return line.substring (0, this.noOfCharacters - 2) + " " + segment;
+
+        // Top row: " <value> " in front of the bar
+        final String value = StringUtils.pad (channel.getVolumeStr (VOLUME_TEXT_LENGTH), VOLUME_TEXT_LENGTH).trim ();
+        final String rightAligned = " ".repeat (VOLUME_TEXT_LENGTH - value.length ()) + value;
+        final int start = this.noOfCharacters - VOLUME_TEXT_LENGTH - 3;
+        return line.substring (0, start) + " " + rightAligned + " " + segment;
     }
 
 

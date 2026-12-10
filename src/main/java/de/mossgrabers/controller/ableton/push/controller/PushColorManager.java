@@ -571,8 +571,8 @@ public class PushColorManager extends ColorManager
         this.registerColorIndex (PUSH_BUTTON_STATE_STOP_ON, isModern ? PUSH2_COLOR2_RED_LO : 1);
         this.registerColorIndex (PUSH_BUTTON_STATE_STOP_HI, isModern ? PUSH2_COLOR2_RED_HI : 4);
 
-        this.registerColorIndex (PUSH_BUTTON_STATE_MASTER_ON, isPush3 ? PUSH2_COLOR2_GREY_LO : 30);
-        this.registerColorIndex (PUSH_BUTTON_STATE_MASTER_HI, isPush3 ? PUSH2_COLOR2_WHITE : 127);
+        this.registerColorIndex (PUSH_BUTTON_STATE_MASTER_ON, isPush3 ? PUSH2_COLOR2_GREY_LO : isModern ? 30 : 1);
+        this.registerColorIndex (PUSH_BUTTON_STATE_MASTER_HI, isPush3 ? PUSH2_COLOR2_WHITE : isModern ? 127 : 4);
 
         // Only Push 3
         this.registerColorIndex (PUSH_BUTTON_STATE_LOCK_ON, PUSH2_COLOR2_GREY_LO);

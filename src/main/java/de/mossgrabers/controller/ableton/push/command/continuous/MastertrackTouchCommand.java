@@ -5,6 +5,7 @@
 package de.mossgrabers.controller.ableton.push.command.continuous;
 
 import de.mossgrabers.controller.ableton.push.PushConfiguration;
+import de.mossgrabers.controller.ableton.push.controller.Push1Display;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.framework.command.core.AbstractTriggerCommand;
 import de.mossgrabers.framework.controller.ButtonID;
@@ -22,15 +23,19 @@ import de.mossgrabers.framework.utils.ButtonEvent;
  */
 public class MastertrackTouchCommand extends AbstractTriggerCommand<PushControlSurface, PushConfiguration>
 {
+    private final boolean allowSwitchingMode;
+
     /**
      * Constructor.
      *
      * @param model The model
      * @param surface The surface
+     * @param allowSwitchingMode True to switch to the master mode while the knob is touched
      */
-    public MastertrackTouchCommand (final IModel model, final PushControlSurface surface)
+    public MastertrackTouchCommand (final IModel model, final PushControlSurface surface, final boolean allowSwitchingMode)
     {
         super (model, surface);
+        this.allowSwitchingMode = allowSwitchingMode;
     }
 
 
@@ -39,6 +44,10 @@ public class MastertrackTouchCommand extends AbstractTriggerCommand<PushControlS
     public void execute (final ButtonEvent event, final int velocity)
     {
         final boolean isTouched = event != ButtonEvent.UP;
+
+        // Push 1: the master volume indicator is only shown while the knob is touched
+        if (!this.surface.getConfiguration ().isPushModern () && this.surface.getTextDisplay () instanceof final Push1Display push1Display)
+            push1Display.setVolumeIndicatorTouched (isTouched);
 
         // Avoid accidentally leaving the browser
         final ModeManager modeManager = this.surface.getModeManager ();
@@ -55,13 +64,18 @@ public class MastertrackTouchCommand extends AbstractTriggerCommand<PushControlS
             return;
         }
 
-        final boolean isMasterMode = modeManager.isActive (Modes.MASTER);
-        if (isTouched && isMasterMode)
-            return;
+        // On Push 1, keep the current view active while adjusting master volume
+        if (this.allowSwitchingMode)
+        {
 
-        if (isTouched)
-            modeManager.setTemporary (Modes.MASTER_TEMP);
-        else if (!isMasterMode)
-            modeManager.restore ();
+            final boolean isMasterMode = modeManager.isActive (Modes.MASTER);
+            if (isTouched && isMasterMode)
+                return;
+
+            if (isTouched)
+                modeManager.setTemporary (Modes.MASTER_TEMP);
+            else if (!isMasterMode)
+                modeManager.restore ();
+        }
     }
 }

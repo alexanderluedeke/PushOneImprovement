@@ -5,9 +5,11 @@
 package de.mossgrabers.controller.ableton.push.command.continuous;
 
 import de.mossgrabers.controller.ableton.push.PushConfiguration;
+import de.mossgrabers.controller.ableton.push.controller.Push1Display;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.framework.command.core.AbstractContinuousCommand;
 import de.mossgrabers.framework.daw.IModel;
+import de.mossgrabers.framework.mode.Modes;
 
 
 /**
@@ -43,9 +45,25 @@ public class PushMasterVolumeCommand extends AbstractContinuousCommand<PushContr
         }
 
         if (this.isMasterVolumeMode)
+        {
             this.model.getMasterTrack ().changeVolume (value);
+            this.showVolumeIndicator ();
+        }
         else
             this.model.getProject ().changeCueVolume (value);
+    }
+
+
+    /**
+     * Push 1: show the master volume on the display while the knob is turned, unless the Master mode
+     * already shows it.
+     */
+    private void showVolumeIndicator ()
+    {
+        if (this.surface.getConfiguration ().isPushModern () || this.surface.getModeManager ().isActive (Modes.MASTER))
+            return;
+        if (this.surface.getTextDisplay () instanceof final Push1Display push1Display)
+            push1Display.showVolumeIndicator (this.model.getMasterTrack ());
     }
 
 
