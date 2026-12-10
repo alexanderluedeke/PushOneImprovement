@@ -146,8 +146,9 @@ public class Push1Display extends AbstractTextDisplay
         final String segment = 3 - row < filledSegments ? BARS_TWO : BARS_NON;
 
         final String line = StringUtils.pad (text, this.noOfCharacters);
+        // A blank in front of the bar separates it from the mode's content
         if (row != 0)
-            return line.substring (0, this.noOfCharacters - 1) + segment;
+            return line.substring (0, this.noOfCharacters - 2) + " " + segment;
 
         // Top row: " <value> " in front of the bar
         final String value = StringUtils.pad (channel.getVolumeStr (VOLUME_TEXT_LENGTH), VOLUME_TEXT_LENGTH).trim ();
