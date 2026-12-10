@@ -5,7 +5,7 @@
   # 2. Checks out and resets integration-preview.
   # 3. Finds all remote branches under origin/features/.
   # 4. Merges them alphabetically (your 01.0–11.0 naming makes this convenient).
-  # 5. Generate markdown docs.
+  # 5. Generate markdown docs and the feature list in README.md.
   # 6. Prints the final message.
   # A couple of details:
   # - No stacked/* branches or unrelated branches are included.
@@ -88,6 +88,57 @@ generate_markdown_docs() {
 }
 
 # --------------------------------------------------
+# Generate the feature list in README.md
+# --------------------------------------------------
+# Replaces everything between the START and END markers in README.md with one
+# bullet per feature file: the file's first ### heading.
+generate_readme_features() {
+
+    local source_dir="docs/features"
+    local readme="README.md"
+    local start_marker="<!-- FEATURES:START -->"
+    local end_marker="<!-- FEATURES:END -->"
+    local list tmp text
+
+    if [[ ! -d "$source_dir" ]]; then
+        return 0
+    fi
+
+    if ! grep -qF "$start_marker" "$readme" || ! grep -qF "$end_marker" "$readme"; then
+        printf "${BOLD_YELLOW}No feature list markers in $readme. Skipping.${RESET}\n"
+        return 0
+    fi
+
+    list=$(mktemp)
+    while IFS= read -r file; do
+        [[ -f "$file" ]] || continue
+
+        text=$(tr -d '\r' < "$file" | sed -n -E 's/^###[[:space:]]+//p' | head -n 1)
+        [[ -n "$text" ]] && echo "- $text" >> "$list"
+
+    done < <(find "$source_dir" -type f -name '*.md' | LC_ALL=C sort)
+
+    tmp=$(mktemp)
+    awk -v start="$start_marker" -v end="$end_marker" -v list="$list" '
+        index($0, start) { print; print ""; while ((getline line < list) > 0) print line; print ""; skip = 1; next }
+        index($0, end)   { skip = 0 }
+        !skip            { print }
+    ' "$readme" > "$tmp"
+    rm "$list"
+
+    if ! cmp -s "$tmp" "$readme"; then
+        mv "$tmp" "$readme"
+        git add "$readme"
+        git commit --only "$readme" \
+            -m "docs: regenerate feature list in README"
+        printf "${BOLD_GREEN}Updated the feature list in $readme.${RESET}\n"
+    else
+        rm "$tmp"
+        echo "README feature list unchanged."
+    fi
+}
+
+# --------------------------------------------------
 # Fetch remote branches
 # --------------------------------------------------
 git fetch --prune origin
@@ -135,6 +186,7 @@ done
 # Generate combined Markdown documentation
 # --------------------------------------------------
 generate_markdown_docs
+generate_readme_features
 
 # --------------------------------------------------
 # Finished
