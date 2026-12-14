@@ -17,6 +17,8 @@ import de.mossgrabers.framework.utils.StringUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 /**
@@ -59,6 +61,26 @@ public class Push1Display extends AbstractTextDisplay
 
     /** Number of characters of the volume indicator text in the top row. */
     private static final int       VOLUME_TEXT_LENGTH = 8;
+
+    /**
+     * The dB value at which each of the 16 steps of the volume meter on the scene buttons is
+     * reached, from the bottom button upwards. Two steps per button: dim, then bright. 0 dB lights
+     * the lower 7 buttons brightly, the top button shows the range above 0 dB.
+     */
+    private static final double [] METER_STEPS_DB     =
+    {
+        -50, -40,                                     // Button 1 (bottom): up to -40 dB
+        -35, -30,                                     // Button 2
+        -27, -24,                                     // Button 3
+        -21, -18,                                     // Button 4
+        -15, -12,                                     // Button 5
+        -9, -6,                                       // Button 6
+        -3, 0,                                        // Button 7: up to 0 dB
+        3, 6                                          // Button 8 (top): above 0 dB
+    };
+
+    /** Finds the number in a dB text such as "-12.3 dB". */
+    private static final Pattern   DB_NUMBER          = Pattern.compile ("[-+]?\\d+(\\.\\d+)?");
 
     private final int              maxParameterValue;
     private IChannel               volumeIndicatorChannel;
@@ -119,9 +141,9 @@ public class Push1Display extends AbstractTextDisplay
 
 
     /**
-     * Get the color of one scene button of the volume meter. The meter has 16 steps and fills from
-     * the bottom button upwards: a button is bright when both of its steps are reached, dim when
-     * only the lower one is, and off otherwise.
+     * Get the color of one scene button of the volume meter. The meter has 16 steps on a dB scale
+     * (see METER_STEPS_DB) and fills from the bottom button upwards: a button is bright when both
+     * of its steps are reached, dim when only the lower one is, and off otherwise.
      *
      * @param index The index of the scene button, 0 is the top one
      * @return The color index, or -1 if the volume indicator is not shown
@@ -132,13 +154,35 @@ public class Push1Display extends AbstractTextDisplay
         if (channel == null)
             return -1;
 
-        final int steps = Math.clamp (Math.round (16.0 * channel.getVolume () / this.maxParameterValue), 0, 16);
+        final double decibels = parseDecibels (channel.getVolumeStr ());
+        int steps = 0;
+        while (steps < METER_STEPS_DB.length && decibels >= METER_STEPS_DB[steps])
+            steps++;
+
         final int fromBottom = 7 - index;
         if (steps >= 2 * fromBottom + 2)
             return PushColorManager.PUSH1_COLOR_SCENE_YELLOW_HI;
         if (steps == 2 * fromBottom + 1)
             return PushColorManager.PUSH1_COLOR_SCENE_YELLOW;
         return PushColorManager.PUSH1_COLOR_BLACK;
+    }
+
+
+    /**
+     * Get the dB value from a volume text as Bitwig shows it, e.g. "-12.3 dB" or "-inf dB".
+     *
+     * @param text The volume text
+     * @return The value in dB, negative infinity for silence or if the text has no number
+     */
+    private static double parseDecibels (final String text)
+    {
+        if (text == null)
+            return Double.NEGATIVE_INFINITY;
+        final String normalized = text.replace ('\u2212', '-').replace (',', '.');
+        if (normalized.contains ("inf") || normalized.contains ("\u221E"))
+            return Double.NEGATIVE_INFINITY;
+        final Matcher matcher = DB_NUMBER.matcher (normalized);
+        return matcher.find () ? Double.parseDouble (matcher.group ()) : Double.NEGATIVE_INFINITY;
     }
 
 
