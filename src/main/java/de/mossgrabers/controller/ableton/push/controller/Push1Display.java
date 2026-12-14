@@ -119,13 +119,26 @@ public class Push1Display extends AbstractTextDisplay
 
 
     /**
-     * Get the channel whose volume is currently shown.
+     * Get the color of one scene button of the volume meter. The meter has 16 steps and fills from
+     * the bottom button upwards: a button is bright when both of its steps are reached, dim when
+     * only the lower one is, and off otherwise.
      *
-     * @return The channel, or null if the volume indicator is not shown
+     * @param index The index of the scene button, 0 is the top one
+     * @return The color index, or -1 if the volume indicator is not shown
      */
-    public IChannel getVolumeIndicatorChannel ()
+    public int getVolumeMeterColor (final int index)
     {
-        return this.volumeIndicatorChannel;
+        final IChannel channel = this.volumeIndicatorChannel;
+        if (channel == null)
+            return -1;
+
+        final int steps = Math.clamp (Math.round (16.0 * channel.getVolume () / this.maxParameterValue), 0, 16);
+        final int fromBottom = 7 - index;
+        if (steps >= 2 * fromBottom + 2)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW_HI;
+        if (steps == 2 * fromBottom + 1)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW;
+        return PushColorManager.PUSH1_COLOR_BLACK;
     }
 
 
