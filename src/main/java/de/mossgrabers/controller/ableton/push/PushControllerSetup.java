@@ -614,7 +614,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         this.addButton (ButtonID.SELECT, "Select", new SelectCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SELECT);
         this.addButton (ButtonID.TAP_TEMPO, "Tap Tempo", new TapTempoCommand<> (this.model, surface), PushControlSurface.PUSH_BUTTON_TAP);
         this.addButton (ButtonID.METRONOME, "Metronome", new PushMetronomeCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_METRONOME, t::isMetronomeOn);
-        this.addButton (ButtonID.MASTERTRACK, "Mastertrack", new MastertrackCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_MASTER, () -> Modes.isMasterMode (modeManager.getActiveID ()), PushColorManager.PUSH_BUTTON_STATE_MASTER_ON, PushColorManager.PUSH_BUTTON_STATE_MASTER_HI);
+        this.addButton (ButtonID.MASTERTRACK, "Mastertrack", new MastertrackCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_MASTER, this::getMasterButtonColor);
         this.addButton (ButtonID.PAGE_LEFT, "Page Left", new PageLeftCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_DEVICE_LEFT, () -> {
 
             if (viewManager.isActive (Views.SESSION))
@@ -1164,5 +1164,23 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
                 return meterColor;
         }
         return this.getButtonColorFromActiveView (sceneButtonID);
+    }
+
+
+    /**
+     * Get the color of the Master button. It is lit in Master mode and dim otherwise. On Push 1,
+     * while the scene buttons show the master volume meter, it blinks slowly.
+     *
+     * @return The color index
+     */
+    private int getMasterButtonColor ()
+    {
+        final int hiColor = this.colorManager.getColorIndex (PushColorManager.PUSH_BUTTON_STATE_MASTER_HI);
+        // Push 1 encodes slow blinking in the value itself: lit (4) + 1
+        if (this.pushVersion == PushVersion.VERSION_1 && this.getSurface ().getTextDisplay () instanceof final Push1Display push1Display && push1Display.isVolumeIndicatorActive ())
+            return hiColor + 1;
+        if (Modes.isMasterMode (this.getSurface ().getModeManager ().getActiveID ()))
+            return hiColor;
+        return this.colorManager.getColorIndex (PushColorManager.PUSH_BUTTON_STATE_MASTER_ON);
     }
 }

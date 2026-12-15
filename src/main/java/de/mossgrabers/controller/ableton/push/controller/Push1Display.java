@@ -141,6 +141,17 @@ public class Push1Display extends AbstractTextDisplay
 
 
     /**
+     * Is the volume indicator currently shown?
+     *
+     * @return True if the volume value and the scene button meter are shown
+     */
+    public boolean isVolumeIndicatorActive ()
+    {
+        return this.volumeIndicatorChannel != null;
+    }
+
+
+    /**
      * Get the color of one scene button of the volume meter. The meter has 16 steps on a dB scale
      * (see METER_STEPS_DB) and fills from the bottom button upwards: a button is bright when both
      * of its steps are reached, dim when only the lower one is, and off otherwise.
