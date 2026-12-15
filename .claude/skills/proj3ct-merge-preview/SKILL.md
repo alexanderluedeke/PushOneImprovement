@@ -1,5 +1,5 @@
 ---
-name: merge-preview
+name: proj3ct-merge-preview
 description: Rebuild the integration-preview branch with the merge script, build the Bitwig extension with Maven, and list the manual Push 1 test steps. Only the user starts it.
 disable-model-invocation: true
 allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch:*), Bash(git log:*), Bash(git rev-list:*), Bash(git for-each-ref:*), Bash(git diff:*), Bash(ls:*)
