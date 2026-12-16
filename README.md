@@ -37,9 +37,9 @@ You need JDK 21 and [Maven](https://maven.apache.org/install.html).
 ### Branches
 
 ```
-master                     copy of upstream, no own changes
-└── refactorings           starting point for all features
-    └── features/*         one branch per feature or bugfix
+master                             copy of upstream, no own changes
+└── refactorings                   starting point for all features
+    └── features/*                 one branch per feature or bugfix
         └── integration-preview    all features merged, for testing
             └── integration        tested version
 ```
