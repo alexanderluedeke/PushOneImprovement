@@ -2,7 +2,7 @@
 name: proj3ct-merge-preview
 description: Rebuild the integration-preview branch with the merge script, build the Bitwig extension with Maven, and list the manual Push 1 test steps. Only the user starts it.
 disable-model-invocation: true
-allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch:*), Bash(git log:*), Bash(git rev-list:*), Bash(git for-each-ref:*), Bash(git diff:*), Bash(ls:*)
+allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch:*), Bash(git log:*), Bash(git rev-list:*), Bash(git for-each-ref:*), Bash(git diff:*), Bash(ls:*), Bash(cat:*)
 ---
 
 # Merge all features into integration-preview and build
@@ -50,12 +50,17 @@ If a merge fails:
 Only after a successful merge, and only on `integration-preview`:
 
 ```sh
-./release-macos.sh
+../PushOneImprovement-build/build-extension.sh
 ```
 
-It runs `mvn clean install package` with Java 21 and can take several minutes. If
-it fails, show the first compiler or Maven error with file and line, and which
-feature branch changed that file.
+It runs `./release-macos.sh` and then writes `target/build-info.txt` with the
+commit, a clean-tree flag and the extension's checksum, which
+`/proj3ct-merge-integration` and `/proj3ct-release` check. Never run
+`./release-macos.sh` directly here.
+
+The build runs `mvn clean install package` with Java 21 and can take several
+minutes. If it fails, show the first compiler or Maven error with file and line,
+and which feature branch changed that file.
 
 On success, give the full path of the newest `target/*.bwextension`. To install
 it, the user copies it to `~/Documents/Bitwig Studio/Extensions/` and restarts the

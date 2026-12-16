@@ -2,7 +2,7 @@
 name: proj3ct-merge-integration
 description: Push the tested integration-preview branch and make integration identical to it with a force-push, then tag the state with a dated tag. Only the user starts it.
 disable-model-invocation: true
-allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch --show-current:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git rev-list:*), Bash(git tag --list:*), Bash(git ls-remote:*), Bash(stat:*), Bash(ls:*)
+allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch --show-current:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git rev-list:*), Bash(git tag --list:*), Bash(git ls-remote:*), Bash(shasum:*), Bash(cat:*), Bash(ls:*)
 ---
 
 # Promote integration-preview to integration
@@ -30,11 +30,13 @@ anything on `integration-preview` or `integration`.
 4. Stop if there is no local `integration-preview` branch.
 5. Note the commits of `origin/integration`, `origin/integration-preview` (if it
    exists) and local `integration-preview`, with short hash and subject.
-6. **Build check:** compare the modification time of
-   `target/DrivenByMoss.bwextension` with the committer date of
-   `integration-preview` (`git log -1 --format=%cI integration-preview`). If the
-   file is missing or older, warn that this exact state was probably not built
-   and tested, and ask whether to go on anyway.
+6. **Build check:** compare `target/build-info.txt` with the extension. It
+   counts as built from `integration-preview` only if all of these hold:
+   - the file exists and its `commit` equals `git rev-parse integration-preview`,
+   - `clean=yes`,
+   - its `sha256` equals `shasum -a 256 target/DrivenByMoss.bwextension`.
+   If one fails, say which one, warn that this exact state was probably not
+   built and tested, and ask whether to go on anyway.
 7. If local `integration-preview` and `origin/integration` are already the same
    commit, say so and stop: there is nothing to promote.
 

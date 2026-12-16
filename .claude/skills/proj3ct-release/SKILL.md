@@ -2,7 +2,7 @@
 name: proj3ct-release
 description: Publish a GitHub release for a dated integration tag, with the built Bitwig extension and the manual attached and the feature documentation as release notes. Only the user starts it.
 disable-model-invocation: true
-allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch --show-current:*), Bash(git log:*), Bash(git show:*), Bash(git diff:*), Bash(git rev-parse:*), Bash(git tag --list:*), Bash(git ls-remote:*), Bash(gh auth status:*), Bash(gh release list:*), Bash(gh release view:*), Bash(stat:*), Bash(ls:*)
+allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch --show-current:*), Bash(git log:*), Bash(git show:*), Bash(git diff:*), Bash(git rev-parse:*), Bash(git tag --list:*), Bash(git ls-remote:*), Bash(gh auth status:*), Bash(gh release list:*), Bash(gh release view:*), Bash(shasum:*), Bash(cat:*), Bash(ls:*)
 ---
 
 # Publish a release for an integration tag
@@ -34,15 +34,17 @@ anything, and never move, delete or create tags here.
 ## 2. Check the build
 
 The file to upload is `target/DrivenByMoss.bwextension`. It must come from the
-tag's commit:
+tag's commit. Check `target/build-info.txt`, written by
+`../PushOneImprovement-build/build-extension.sh`:
 
-- The tag's commit (`git rev-parse <tag>^{commit}`) must equal local
-  `integration-preview`, the branch the build skill builds.
-- The file must be newer than that commit's committer date
-  (`git log -1 --format=%cI <tag>`).
+- The file exists and its `commit` equals `git rev-parse <tag>^{commit}`.
+- `clean=yes`: there were no uncommitted changes when it was built.
+- Its `sha256` equals `shasum -a 256 target/DrivenByMoss.bwextension`. If not,
+  the extension was rebuilt later, for example with `./release-macos.sh` alone.
 
-If either check fails, say which one and stop. The user builds and tests the
-right state with `/proj3ct-merge-preview`, or builds it themselves.
+If one check fails, say which one and stop. Don't build here: the user builds
+and tests the right state with `/proj3ct-merge-preview`, or checks out the tag
+and runs `../PushOneImprovement-build/build-extension.sh` themselves.
 
 ## 3. Write the release notes
 
