@@ -9,6 +9,7 @@ import de.mossgrabers.framework.controller.display.AbstractTextDisplay;
 import de.mossgrabers.framework.controller.display.Format;
 import de.mossgrabers.framework.controller.display.ITextDisplay;
 import de.mossgrabers.framework.daw.IHost;
+import de.mossgrabers.framework.daw.data.IChannel;
 import de.mossgrabers.framework.daw.midi.IMidiOutput;
 import de.mossgrabers.framework.utils.Pair;
 import de.mossgrabers.framework.utils.StringUtils;
@@ -16,6 +17,8 @@ import de.mossgrabers.framework.utils.StringUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 /**
@@ -56,7 +59,32 @@ public class Push1Display extends AbstractTextDisplay
         "F0 47 7F 15 1B 00 45 00 "
     };
 
+    /** Number of characters of the volume indicator text in the top row. */
+    private static final int       VOLUME_TEXT_LENGTH = 8;
+
+    /**
+     * The dB value at which each of the 16 steps of the volume meter on the scene buttons is
+     * reached, from the bottom button upwards. Two steps per button: dim, then bright. 0 dB lights
+     * the lower 7 buttons brightly, the top button shows the range above 0 dB.
+     */
+    private static final double [] METER_STEPS_DB     =
+    {
+        -50, -40,                                     // Button 1 (bottom): up to -40 dB
+        -35, -30,                                     // Button 2
+        -27, -24,                                     // Button 3
+        -21, -18,                                     // Button 4
+        -15, -12,                                     // Button 5
+        -9, -6,                                       // Button 6
+        -3, 0,                                        // Button 7: up to 0 dB
+        3, 6                                          // Button 8 (top): above 0 dB
+    };
+
+    /** Finds the number in a dB text such as "-12.3 dB". */
+    private static final Pattern   DB_NUMBER          = Pattern.compile ("[-+]?\\d+(\\.\\d+)?");
+
     private final int              maxParameterValue;
+    private IChannel               volumeIndicatorChannel;
+    private boolean                isVolumeIndicatorTouched;
 
 
     /**
@@ -81,6 +109,121 @@ public class Push1Display extends AbstractTextDisplay
     public void shutdown ()
     {
         this.clear ().setBlock (1, 1, "     Please start").setBlock (1, 2, this.host.getName () + " to play...").allDone ().flush ();
+    }
+
+
+    /**
+     * Set whether the knob which controls the volume indicator is touched. Releasing the knob hides
+     * the indicator.
+     *
+     * @param isTouched True if touched
+     */
+    public void setVolumeIndicatorTouched (final boolean isTouched)
+    {
+        this.isVolumeIndicatorTouched = isTouched;
+        if (!isTouched)
+            this.volumeIndicatorChannel = null;
+    }
+
+
+    /**
+     * Show the volume of the given channel: its value in the top right corner of the display, and
+     * as a meter on the scene buttons (see PushControllerSetup). Only has an effect while the knob
+     * is touched, see {@link #setVolumeIndicatorTouched(boolean)}.
+     *
+     * @param channel The channel whose volume to show
+     */
+    public void showVolumeIndicator (final IChannel channel)
+    {
+        if (this.isVolumeIndicatorTouched)
+            this.volumeIndicatorChannel = channel;
+    }
+
+
+    /**
+     * Is the volume indicator currently shown?
+     *
+     * @return True if the volume value and the scene button meter are shown
+     */
+    public boolean isVolumeIndicatorActive ()
+    {
+        return this.volumeIndicatorChannel != null;
+    }
+
+
+    /**
+     * Get the color of one scene button of the volume meter. The meter has 16 steps on a dB scale
+     * (see METER_STEPS_DB) and fills from the bottom button upwards: a button is bright when both
+     * of its steps are reached, dim when only the lower one is, and off otherwise.
+     *
+     * @param index The index of the scene button, 0 is the top one
+     * @return The color index, or -1 if the volume indicator is not shown
+     */
+    public int getVolumeMeterColor (final int index)
+    {
+        final IChannel channel = this.volumeIndicatorChannel;
+        if (channel == null)
+            return -1;
+
+        final double decibels = parseDecibels (channel.getVolumeStr ());
+        int steps = 0;
+        while (steps < METER_STEPS_DB.length && decibels >= METER_STEPS_DB[steps])
+            steps++;
+
+        final int fromBottom = 7 - index;
+        if (steps >= 2 * fromBottom + 2)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW_HI;
+        if (steps == 2 * fromBottom + 1)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW;
+        return PushColorManager.PUSH1_COLOR_BLACK;
+    }
+
+
+    /**
+     * Get the dB value from a volume text as Bitwig shows it, e.g. "-12.3 dB" or "-inf dB".
+     *
+     * @param text The volume text
+     * @return The value in dB, negative infinity for silence or if the text has no number
+     */
+    private static double parseDecibels (final String text)
+    {
+        if (text == null)
+            return Double.NEGATIVE_INFINITY;
+        final String normalized = text.replace ('\u2212', '-').replace (',', '.');
+        if (normalized.contains ("inf") || normalized.contains ("\u221E"))
+            return Double.NEGATIVE_INFINITY;
+        final Matcher matcher = DB_NUMBER.matcher (normalized);
+        return matcher.find () ? Double.parseDouble (matcher.group ()) : Double.NEGATIVE_INFINITY;
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public ITextDisplay done (final int row)
+    {
+        super.done (row);
+
+        final IChannel channel = this.volumeIndicatorChannel;
+        if (channel != null && row == 0)
+            this.message[row] = this.addVolumeValue (this.message[row], channel);
+        return this;
+    }
+
+
+    /**
+     * Draw the volume value over the right end of the top row, with a blank in front of it to
+     * separate it from the mode's content.
+     *
+     * @param text The text of the top row
+     * @param channel The channel whose volume to show
+     * @return The text with the volume value
+     */
+    private String addVolumeValue (final String text, final IChannel channel)
+    {
+        final String line = StringUtils.pad (text, this.noOfCharacters);
+        final String value = StringUtils.pad (channel.getVolumeStr (VOLUME_TEXT_LENGTH), VOLUME_TEXT_LENGTH).trim ();
+        final String rightAligned = " ".repeat (VOLUME_TEXT_LENGTH - value.length ()) + value;
+        return line.substring (0, this.noOfCharacters - VOLUME_TEXT_LENGTH - 1) + " " + rightAligned;
     }
 
 
