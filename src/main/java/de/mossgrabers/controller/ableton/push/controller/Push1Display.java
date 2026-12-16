@@ -60,8 +60,24 @@ public class Push1Display extends AbstractTextDisplay
     /** Number of characters of the volume indicator text in the top row. */
     private static final int       VOLUME_TEXT_LENGTH = 8;
 
-    /** Number of steps of the volume meter on the scene buttons: 8 buttons, dim and bright. */
-    private static final int       METER_STEPS        = 16;
+    /**
+     * The fader position (0 to 1) at which each of the 16 steps of the volume meter on the scene
+     * buttons is reached, from the bottom button upwards. Two steps per button: dim, then bright.
+     * Bitwig does not draw its volume fader linearly to the parameter value, so the steps are not
+     * evenly spaced: step n is reached when the fader in Bitwig shows n/16 of its height. Measured
+     * on screen in Bitwig, interpolated linearly between the measured points.
+     */
+    private static final double [] METER_STEPS        =
+    {
+        0.034, 0.068,                                 // Button 1 (bottom)
+        0.105, 0.152,                                 // Button 2
+        0.199, 0.246,                                 // Button 3
+        0.294, 0.341,                                 // Button 4: half the fader height
+        0.395, 0.451,                                 // Button 5
+        0.524, 0.606,                                 // Button 6
+        0.682, 0.766,                                 // Button 7
+        0.862, 1.000                                  // Button 8 (top): fader at maximum
+    };
 
     private final int              maxParameterValue;
     private IChannel               volumeIndicatorChannel;
@@ -133,10 +149,10 @@ public class Push1Display extends AbstractTextDisplay
 
 
     /**
-     * Get the color of one scene button of the volume meter. The meter follows the position of the
-     * volume fader in Bitwig: its range is split into 16 equal steps, 2 per button, filled from the
-     * bottom button upwards. A button is bright when both of its steps are reached, dim when only
-     * the lower one is, and off otherwise. The position is rounded to the nearest step.
+     * Get the color of one scene button of the volume meter. The meter follows the height of the
+     * volume fader in Bitwig in 16 steps (see METER_STEPS), 2 per button, filled from the bottom
+     * button upwards. A button is bright when both of its steps are reached, dim when only the
+     * lower one is, and off otherwise.
      *
      * @param index The index of the scene button, 0 is the top one
      * @return The color index, or -1 if the volume indicator is not shown
@@ -148,7 +164,9 @@ public class Push1Display extends AbstractTextDisplay
             return -1;
 
         final double position = Math.clamp ((double) channel.getVolume () / (this.maxParameterValue - 1), 0.0, 1.0);
-        final int steps = (int) Math.round (position * METER_STEPS);
+        int steps = 0;
+        while (steps < METER_STEPS.length && position >= METER_STEPS[steps])
+            steps++;
 
         final int fromBottom = 7 - index;
         if (steps >= 2 * fromBottom + 2)
