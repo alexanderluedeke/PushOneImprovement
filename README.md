@@ -21,8 +21,7 @@ for details.
 
 You need JDK 21 and [Maven](https://maven.apache.org/install.html).
 
-1. Check out the tested version: `git checkout integration`
-2. Run the script for your system:
+1. Run the script for your system:
 
    | System  | Script                | Java location                             |
    |---------|-----------------------|-------------------------------------------|
@@ -30,7 +29,7 @@ You need JDK 21 and [Maven](https://maven.apache.org/install.html).
    | Linux   | `release-linux.sh`    | OpenJDK 21, or the path set in the script |
    | Windows | `release-windows.cmd` | Environment variable `JAVA_HOME21`        |
 
-3. Install `target/DrivenByMoss.bwextension` as described in the
+2. Install `target/DrivenByMoss.bwextension` as described in the
    [manual](DrivenByMoss-Manual.pdf). It replaces the original DrivenByMoss extension.
 
 ## Development
