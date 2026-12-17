@@ -17,7 +17,7 @@ import java.util.Optional;
 
 /**
  * Push 1 delete button. SHIFT + DELETE toggles the selected track's active state in Track and
- * Volume modes. Deactivating a track also disarms its recording.
+ * Volume modes.
  *
  * @author Jürgen Moßgraber
  */
@@ -73,15 +73,8 @@ public class Push1DeleteCommand extends DeleteCommand<PushControlSurface, PushCo
         if (selectedItem.isEmpty ())
             return;
 
+        // The record arm is kept, so a re-activated track is armed again as before
         final ITrack track = selectedItem.get ();
-        if (track.isActivated ())
-        {
-            // Disarm first: a deactivated track might no longer accept the change
-            if (track.isRecArm ())
-                track.setRecArm (false);
-            track.setIsActivated (false);
-        }
-        else
-            track.setIsActivated (true);
+        track.setIsActivated (!track.isActivated ());
     }
 }
