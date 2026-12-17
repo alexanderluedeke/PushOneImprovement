@@ -388,19 +388,12 @@ public abstract class AbstractTrackMode extends BaseMode<ITrack>
         if (index >= 0)
         {
             final ITrack track = tb.getItem (index);
-            if (!track.doesExist ())
+            if (!track.doesExist () || !track.isActivated ())
                 return this.colorManager.getColorIndex (PushColorManager.PUSH_BLACK);
 
             final ITrack cursorTrack = this.model.getCursorTrack ();
             final int selIndex = cursorTrack.doesExist () ? cursorTrack.getIndex () : -1;
             final boolean isSel = track.getIndex () == selIndex;
-
-            if (!track.isActivated ())
-            {
-                // Push 1: a selected, deactivated track is dim green, even if it is record armed
-                final boolean showSelection = !this.isPushModern && isSel;
-                return this.colorManager.getColorIndex (showSelection ? PushColorManager.PUSH_GREEN_LO : PushColorManager.PUSH_BLACK);
-            }
 
             if (track.isRecArm ())
                 return this.colorManager.getColorIndex (isSel ? PushColorManager.PUSH_RED_HI : PushColorManager.PUSH_RED_LO);
