@@ -400,6 +400,9 @@ public abstract class AbstractTrackMode extends BaseMode<ITrack>
                 return this.colorManager.getColorIndex (showSelection ? PushColorManager.PUSH_GREEN_LO : PushColorManager.PUSH_BLACK);
             }
 
+            if (!track.isActivated ())
+                return this.colorManager.getColorIndex (isSel ? PushColorManager.PUSH_GREEN_LO : PushColorManager.PUSH_BLACK);
+
             if (track.isRecArm ())
                 return this.colorManager.getColorIndex (isSel ? PushColorManager.PUSH_RED_HI : PushColorManager.PUSH_RED_LO);
 
