@@ -388,10 +388,17 @@ public abstract class AbstractTrackMode extends BaseMode<ITrack>
         if (index >= 0)
         {
             final ITrack track = tb.getItem (index);
-            if (!track.doesExist () || !track.isActivated ())
+            if (!track.doesExist ())
                 return this.colorManager.getColorIndex (PushColorManager.PUSH_BLACK);
 
             final boolean isSel = track.isSelected ();
+
+            if (!track.isActivated ())
+            {
+                // Push 1: a selected, deactivated track is dim green, even if it is record armed
+                final boolean showSelection = !this.isPushModern && isSel;
+                return this.colorManager.getColorIndex (showSelection ? PushColorManager.PUSH_GREEN_LO : PushColorManager.PUSH_BLACK);
+            }
 
             if (track.isRecArm ())
                 return this.colorManager.getColorIndex (isSel ? PushColorManager.PUSH_RED_HI : PushColorManager.PUSH_RED_LO);
@@ -444,7 +451,8 @@ public abstract class AbstractTrackMode extends BaseMode<ITrack>
                 }
             }
 
-            if (!track.doesExist ())
+            // A deactivated track doesn't show its mute or solo state
+            if (!track.doesExist () || !track.isActivated ())
                 return PushColorManager.PUSH1_COLOR_BLACK;
 
             switch (config.getLockState ())
