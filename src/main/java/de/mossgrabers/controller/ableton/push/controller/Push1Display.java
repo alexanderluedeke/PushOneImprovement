@@ -9,6 +9,7 @@ import de.mossgrabers.framework.controller.display.AbstractTextDisplay;
 import de.mossgrabers.framework.controller.display.Format;
 import de.mossgrabers.framework.controller.display.ITextDisplay;
 import de.mossgrabers.framework.daw.IHost;
+import de.mossgrabers.framework.daw.data.IChannel;
 import de.mossgrabers.framework.daw.midi.IMidiOutput;
 import de.mossgrabers.framework.utils.Pair;
 import de.mossgrabers.framework.utils.StringUtils;
@@ -56,7 +57,31 @@ public class Push1Display extends AbstractTextDisplay
         "F0 47 7F 15 1B 00 45 00 "
     };
 
+    /** Number of characters of the volume indicator text in the top row. */
+    private static final int       VOLUME_TEXT_LENGTH = 8;
+
+    /**
+     * The fader position (0 to 1) at which each of the 16 steps of the volume meter on the scene
+     * buttons is reached, from the bottom button upwards. Two steps per button: dim, then bright.
+     * Bitwig does not draw its volume fader linearly to the parameter value, so the steps are not
+     * evenly spaced: step n is reached when the fader in Bitwig shows n/16 of its height. Measured
+     * on screen in Bitwig, interpolated linearly between the measured points.
+     */
+    private static final double [] METER_STEPS        =
+    {
+        0.034, 0.068,                                 // Button 1 (bottom)
+        0.105, 0.152,                                 // Button 2
+        0.199, 0.246,                                 // Button 3
+        0.294, 0.341,                                 // Button 4: half the fader height
+        0.395, 0.451,                                 // Button 5
+        0.524, 0.606,                                 // Button 6
+        0.682, 0.766,                                 // Button 7
+        0.862, 1.000                                  // Button 8 (top): fader at maximum
+    };
+
     private final int              maxParameterValue;
+    private IChannel               volumeIndicatorChannel;
+    private boolean                isVolumeIndicatorTouched;
 
 
     /**
@@ -81,6 +106,104 @@ public class Push1Display extends AbstractTextDisplay
     public void shutdown ()
     {
         this.clear ().setBlock (1, 1, "     Please start").setBlock (1, 2, this.host.getName () + " to play...").allDone ().flush ();
+    }
+
+
+    /**
+     * Set whether the knob which controls the volume indicator is touched. Releasing the knob hides
+     * the indicator.
+     *
+     * @param isTouched True if touched
+     */
+    public void setVolumeIndicatorTouched (final boolean isTouched)
+    {
+        this.isVolumeIndicatorTouched = isTouched;
+        if (!isTouched)
+            this.volumeIndicatorChannel = null;
+    }
+
+
+    /**
+     * Show the volume of the given channel: its value in the top right corner of the display, and
+     * as a meter on the scene buttons (see PushControllerSetup). Only has an effect while the knob
+     * is touched, see {@link #setVolumeIndicatorTouched(boolean)}.
+     *
+     * @param channel The channel whose volume to show
+     */
+    public void showVolumeIndicator (final IChannel channel)
+    {
+        if (this.isVolumeIndicatorTouched)
+            this.volumeIndicatorChannel = channel;
+    }
+
+
+    /**
+     * Is the volume indicator currently shown?
+     *
+     * @return True if the volume value and the scene button meter are shown
+     */
+    public boolean isVolumeIndicatorActive ()
+    {
+        return this.volumeIndicatorChannel != null;
+    }
+
+
+    /**
+     * Get the color of one scene button of the volume meter. The meter follows the height of the
+     * volume fader in Bitwig in 16 steps (see METER_STEPS), 2 per button, filled from the bottom
+     * button upwards. A button is bright when both of its steps are reached, dim when only the
+     * lower one is, and off otherwise.
+     *
+     * @param index The index of the scene button, 0 is the top one
+     * @return The color index, or -1 if the volume indicator is not shown
+     */
+    public int getVolumeMeterColor (final int index)
+    {
+        final IChannel channel = this.volumeIndicatorChannel;
+        if (channel == null)
+            return -1;
+
+        final double position = Math.clamp ((double) channel.getVolume () / (this.maxParameterValue - 1), 0.0, 1.0);
+        int steps = 0;
+        while (steps < METER_STEPS.length && position >= METER_STEPS[steps])
+            steps++;
+
+        final int fromBottom = 7 - index;
+        if (steps >= 2 * fromBottom + 2)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW_HI;
+        if (steps == 2 * fromBottom + 1)
+            return PushColorManager.PUSH1_COLOR_SCENE_YELLOW;
+        return PushColorManager.PUSH1_COLOR_BLACK;
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public ITextDisplay done (final int row)
+    {
+        super.done (row);
+
+        final IChannel channel = this.volumeIndicatorChannel;
+        if (channel != null && row == 0)
+            this.message[row] = this.addVolumeValue (this.message[row], channel);
+        return this;
+    }
+
+
+    /**
+     * Draw the volume value over the right end of the top row, with a blank in front of it to
+     * separate it from the mode's content.
+     *
+     * @param text The text of the top row
+     * @param channel The channel whose volume to show
+     * @return The text with the volume value
+     */
+    private String addVolumeValue (final String text, final IChannel channel)
+    {
+        final String line = StringUtils.pad (text, this.noOfCharacters);
+        final String value = StringUtils.pad (channel.getVolumeStr (VOLUME_TEXT_LENGTH), VOLUME_TEXT_LENGTH).trim ();
+        final String rightAligned = " ".repeat (VOLUME_TEXT_LENGTH - value.length ()) + value;
+        return line.substring (0, this.noOfCharacters - VOLUME_TEXT_LENGTH - 1) + " " + rightAligned;
     }
 
 
