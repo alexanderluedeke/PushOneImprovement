@@ -59,3 +59,28 @@ What each button type can show (from `PushColorManager`, the `PUSH1_*` values):
   blinking fast, 4 bright, 5 bright blinking slowly, 6 bright blinking fast.
   Example: the Master button is dim (1), bright in Master mode (4), and
   blinks slowly (5) while the scene buttons show the master volume meter.
+
+## Modes and views
+
+The Push code splits the controls between two kinds of feature group. Exactly
+one of each is active at a time.
+
+| | Controls | Code |
+|---|---|---|
+| Mode | Display, Knob 1–8, Row 1 and Row 2 buttons | `IMode`, `ModeManager`, IDs in `Modes` |
+| View | Pads, scene buttons | `IView`, `ViewManager`, IDs in `Views` |
+
+- A function button usually switches the mode (e.g. the Volume button selects
+  `Modes.VOLUME`, the Device button `Modes.DEVICE_PARAMS`) or the view (e.g.
+  the Session button selects `Views.SESSION`, the Note button a play view).
+- `setTemporary` switches to a mode or view for a short time (e.g. while a
+  button is held); `restore` goes back to the one before. The default mode
+  is `Modes.TRACK`.
+- Modes are registered in `PushControllerSetup.createModes`, views in
+  `createViews`.
+- Where the modes are:
+  - [Shared modes](https://github.com/alexanderluedeke/PushOneImprovement/tree/integration/src/main/java/de/mossgrabers/framework/mode)
+    (framework, used by all controllers)
+  - [Push modes](https://github.com/alexanderluedeke/PushOneImprovement/tree/integration/src/main/java/de/mossgrabers/controller/ableton/push/mode)
+  - [Push views](https://github.com/alexanderluedeke/PushOneImprovement/tree/integration/src/main/java/de/mossgrabers/controller/ableton/push/view)
+  - [`ModeManager`, `ViewManager` and the base classes](https://github.com/alexanderluedeke/PushOneImprovement/tree/integration/src/main/java/de/mossgrabers/framework/featuregroup)
