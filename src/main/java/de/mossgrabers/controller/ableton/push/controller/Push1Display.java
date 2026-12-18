@@ -17,6 +17,8 @@ import de.mossgrabers.framework.utils.StringUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 /**
@@ -61,23 +63,27 @@ public class Push1Display extends AbstractTextDisplay
     private static final int       VOLUME_TEXT_LENGTH = 8;
 
     /**
-     * The fader position (0 to 1) at which each of the 16 steps of the volume meter on the scene
-     * buttons is reached, from the bottom button upwards. Two steps per button: dim, then bright.
-     * Bitwig does not draw its volume fader linearly to the parameter value, so the steps are not
-     * evenly spaced: step n is reached when the fader in Bitwig shows n/16 of its height. Measured
-     * on screen in Bitwig, interpolated linearly between the measured points.
+     * The dB value at which each of the 16 steps of the volume meter on the scene buttons is
+     * reached, from the bottom button upwards. Two steps per button: dim, then bright. Step n is
+     * reached when the volume fader in Bitwig shows n/16 of its height. Read in Bitwig: 0 % is
+     * -inf dB, 25 % is -32.1 dB, 50 % is -14.4 dB, 75 % is -4.7 dB, 100 % is +6 dB. Between these
+     * points the dB value is interpolated linearly; below 25 % the amplitude is, because the dB
+     * value drops to -inf there.
      */
-    private static final double [] METER_STEPS        =
+    private static final double [] METER_STEPS_DB     =
     {
-        0.034, 0.068,                                 // Button 1 (bottom)
-        0.105, 0.152,                                 // Button 2
-        0.199, 0.246,                                 // Button 3
-        0.294, 0.341,                                 // Button 4: half the fader height
-        0.395, 0.451,                                 // Button 5
-        0.524, 0.606,                                 // Button 6
-        0.682, 0.766,                                 // Button 7
-        0.862, 1.000                                  // Button 8 (top): fader at maximum
+        -44.1, -38.1,                                 // Button 1 (bottom)
+        -34.6, -32.1,                                 // Button 2: a quarter of the fader height
+        -27.7, -23.3,                                 // Button 3
+        -18.8, -14.4,                                 // Button 4: half the fader height
+        -12.0, -9.6,                                  // Button 5
+        -7.1, -4.7,                                   // Button 6: three quarters
+        -2.0, 0.7,                                    // Button 7
+        3.3, 6.0                                      // Button 8 (top): fader at maximum
     };
+
+    /** Finds the number in a dB text such as "-12.3 dB". */
+    private static final Pattern   DB_NUMBER          = Pattern.compile ("[-+]?\\d+(\\.\\d+)?");
 
     private final int              maxParameterValue;
     private IChannel               volumeIndicatorChannel;
@@ -150,9 +156,9 @@ public class Push1Display extends AbstractTextDisplay
 
     /**
      * Get the color of one scene button of the volume meter. The meter follows the height of the
-     * volume fader in Bitwig in 16 steps (see METER_STEPS), 2 per button, filled from the bottom
-     * button upwards. A button is bright when both of its steps are reached, dim when only the
-     * lower one is, and off otherwise.
+     * volume fader in Bitwig in 16 steps (see METER_STEPS_DB), 2 per button, filled from the
+     * bottom button upwards. A button is bright when both of its steps are reached, dim when only
+     * the lower one is, and off otherwise.
      *
      * @param index The index of the scene button, 0 is the top one
      * @return The color index, or -1 if the volume indicator is not shown
@@ -163,9 +169,9 @@ public class Push1Display extends AbstractTextDisplay
         if (channel == null)
             return -1;
 
-        final double position = Math.clamp ((double) channel.getVolume () / (this.maxParameterValue - 1), 0.0, 1.0);
+        final double decibels = parseDecibels (channel.getVolumeStr ());
         int steps = 0;
-        while (steps < METER_STEPS.length && position >= METER_STEPS[steps])
+        while (steps < METER_STEPS_DB.length && decibels >= METER_STEPS_DB[steps])
             steps++;
 
         final int fromBottom = 7 - index;
@@ -174,6 +180,24 @@ public class Push1Display extends AbstractTextDisplay
         if (steps == 2 * fromBottom + 1)
             return PushColorManager.PUSH1_COLOR_SCENE_YELLOW;
         return PushColorManager.PUSH1_COLOR_BLACK;
+    }
+
+
+    /**
+     * Get the dB value from a volume text as Bitwig shows it, e.g. "-12.3 dB" or "-inf dB".
+     *
+     * @param text The volume text
+     * @return The value in dB, negative infinity for silence or if the text has no number
+     */
+    private static double parseDecibels (final String text)
+    {
+        if (text == null)
+            return Double.NEGATIVE_INFINITY;
+        final String normalized = text.replace ('−', '-').replace (',', '.');
+        if (normalized.contains ("inf") || normalized.contains ("∞"))
+            return Double.NEGATIVE_INFINITY;
+        final Matcher matcher = DB_NUMBER.matcher (normalized);
+        return matcher.find () ? Double.parseDouble (matcher.group ()) : Double.NEGATIVE_INFINITY;
     }
 
 
