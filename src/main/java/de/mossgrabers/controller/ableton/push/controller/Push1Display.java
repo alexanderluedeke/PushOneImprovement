@@ -64,22 +64,23 @@ public class Push1Display extends AbstractTextDisplay
 
     /**
      * The dB value at which each of the 16 steps of the volume meter on the scene buttons is
-     * reached, from the bottom button upwards. Two steps per button: dim, then bright. Step n is
-     * reached when the volume fader in Bitwig shows n/16 of its height. Read in Bitwig: 0 % is
-     * -inf dB, 25 % is -32.1 dB, 50 % is -14.4 dB, 75 % is -4.7 dB, 100 % is +6 dB. Between these
-     * points the dB value is interpolated linearly; below 25 % the amplitude is, because the dB
-     * value drops to -inf there.
+     * reached, from the bottom button upwards. Two steps per button: dim, then bright. The meter
+     * rounds to the nearest step: step n is reached when the volume fader in Bitwig shows
+     * (n - 0.5)/16 of its height, so a fader at a step's exact height is safely past it. Read in
+     * Bitwig: 0 % is -inf dB, 25 % is -32.1 dB, 50 % is -14.4 dB, 75 % is -4.7 dB, 100 % is +6
+     * dB. Between these points the dB value is interpolated linearly; below 25 % the amplitude
+     * is, because the dB value drops to -inf there.
      */
     private static final double [] METER_STEPS_DB     =
     {
-        -44.1, -38.1,                                 // Button 1 (bottom)
-        -34.6, -32.1,                                 // Button 2: a quarter of the fader height
-        -27.7, -23.3,                                 // Button 3
-        -18.8, -14.4,                                 // Button 4: half the fader height
-        -12.0, -9.6,                                  // Button 5
-        -7.1, -4.7,                                   // Button 6: three quarters
-        -2.0, 0.7,                                    // Button 7
-        3.3, 6.0                                      // Button 8 (top): fader at maximum
+        -50.2, -40.6,                                 // Button 1 (bottom)
+        -36.2, -33.3,                                 // Button 2: bright at a quarter of the fader height
+        -29.9, -25.5,                                 // Button 3
+        -21.0, -16.6,                                 // Button 4: bright at half the fader height
+        -13.2, -10.8,                                 // Button 5
+        -8.3, -5.9,                                   // Button 6: bright at three quarters
+        -3.4, -0.7,                                   // Button 7
+        2.0, 4.7                                      // Button 8 (top): bright near the maximum
     };
 
     /** Finds the number in a dB text such as "-12.3 dB". */
