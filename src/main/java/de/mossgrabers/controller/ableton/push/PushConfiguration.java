@@ -10,6 +10,7 @@ import java.util.Set;
 
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.framework.configuration.AbstractConfiguration;
+import de.mossgrabers.framework.configuration.IActionSetting;
 import de.mossgrabers.framework.configuration.IColorSetting;
 import de.mossgrabers.framework.configuration.IEnumSetting;
 import de.mossgrabers.framework.configuration.IIntegerSetting;
@@ -362,6 +363,8 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     // Only Push 1
     private int                   velocityCurvePush1          = 1;
     private int                   padThresholdPush1           = 20;
+    private boolean               focusOnDeviceSelection      = false;
+    private String                deviceSelectionActionID     = null;
 
     // Only Push 2
     private int                   displayBrightness           = 255;
@@ -540,6 +543,12 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
         // Ribbon
 
         this.activateRibbonSettings (globalSettings);
+
+        // ----------------------------------------------------------------
+        // Device selection (Push 1)
+
+        if (this.pushVersion == PushVersion.VERSION_1)
+            this.activateDeviceSelectionActionSettings (globalSettings);
 
         // ----------------------------------------------------------------
         // Hardware configuration
@@ -888,6 +897,21 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     public boolean isStopAutomationOnKnobRelease ()
     {
         return this.stopAutomationOnKnobRelease;
+    }
+
+
+    /**
+     * Get the Bitwig action to run after a device is selected with a Row 1 button in Device mode,
+     * e.g. to focus the device panel so that the selected device is clearly highlighted. Push 1
+     * only.
+     *
+     * @return The ID of the action, or null if the setting is off
+     */
+    public String getDeviceSelectionActionID ()
+    {
+        if (this.pushVersion != PushVersion.VERSION_1 || !this.focusOnDeviceSelection)
+            return null;
+        return this.deviceSelectionActionID;
     }
 
 
@@ -1743,6 +1767,20 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
             this.ledBrightness = value.intValue ();
             this.notifyObservers (LED_BRIGHTNESS);
         });
+    }
+
+
+    /**
+     * Activate the settings for the action which is run after a device is selected (Push 1).
+     *
+     * @param settingsUI The global settings
+     */
+    private void activateDeviceSelectionActionSettings (final ISettingsUI settingsUI)
+    {
+        settingsUI.getEnumSetting ("Run action after selecting a device", CATEGORY_WORKFLOW, ON_OFF_OPTIONS, ON_OFF_OPTIONS[0]).addValueObserver (value -> this.focusOnDeviceSelection = ON_OFF_OPTIONS[1].equals (value));
+
+        final IActionSetting actionSetting = settingsUI.getActionSetting ("Device selection - Action", CATEGORY_WORKFLOW);
+        actionSetting.addValueObserver (value -> this.deviceSelectionActionID = actionSetting.get ());
     }
 
 

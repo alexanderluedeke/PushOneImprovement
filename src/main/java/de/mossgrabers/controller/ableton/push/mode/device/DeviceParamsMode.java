@@ -165,6 +165,7 @@ public class DeviceParamsMode extends BaseMode<IParameter>
             if (cd.getIndex () != index)
             {
                 cd.getDeviceBank ().getItem (index).select ();
+                this.runDeviceSelectionAction ();
                 return;
             }
 
@@ -188,6 +189,18 @@ public class DeviceParamsMode extends BaseMode<IParameter>
         // LONG press - move upwards
         this.surface.setTriggerConsumed (ButtonID.get (ButtonID.ROW1_1, index));
         this.moveUp ();
+    }
+
+
+    /**
+     * Push 1: run the Bitwig action chosen in the settings after a device was selected, e.g. to
+     * focus the device panel so that the selected device is clearly highlighted.
+     */
+    private void runDeviceSelectionAction ()
+    {
+        final String actionID = this.surface.getConfiguration ().getDeviceSelectionActionID ();
+        if (actionID != null)
+            this.model.getApplication ().invokeAction (actionID);
     }
 
 
