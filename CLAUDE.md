@@ -84,3 +84,18 @@ one of each is active at a time.
   - [Push modes](https://github.com/alexanderluedeke/PushOneImprovement/tree/integration/src/main/java/de/mossgrabers/controller/ableton/push/mode)
   - [Push views](https://github.com/alexanderluedeke/PushOneImprovement/tree/integration/src/main/java/de/mossgrabers/controller/ableton/push/view)
   - [`ModeManager`, `ViewManager` and the base classes](https://github.com/alexanderluedeke/PushOneImprovement/tree/integration/src/main/java/de/mossgrabers/framework/featuregroup)
+
+## Bitwig actions
+
+[Bitwig actions](https://bitwigbuddy.centomila.com/guide/bitwig-actions)
+(unofficial, from the BitwigBuddy project) lists the action IDs for
+`IApplication.invokeAction`, one page per category. Check it before adding a
+setting that lets the user choose an action.
+
+- Many actions work on the focused panel, so it often takes two steps: focus the
+  panel (e.g. `focus_or_toggle_device_panel`), then run the generic action (e.g.
+  `select_item_at_cursor`).
+- `focus_or_toggle_*` presumably hides a panel that already has the focus. Focus
+  something else first, see `ModeHighlighter.focusPanel`.
+- Some IDs on the site look like display names (e.g. `Select next item`). An
+  unknown ID does nothing and gives no error, so test each one in Bitwig.
