@@ -154,6 +154,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     /** Use ribbon for changing the note repeat length. */
     public static final int         NOTE_REPEAT_LENGTH              = 2;
 
+    private static final String     CATEGORY_PUSH_ONE_IMPROVEMENT   = "PushOneImprovement";
     private static final String     CATEGORY_RIBBON                 = "Ribbon";
     private static final String     CATEGORY_AUDIO                  = "Audio Interface";
     private static final String     CATEGORY_COLORS                 = "Display Colors";
@@ -471,6 +472,12 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     public void init (final ISettingsUI globalSettings, final ISettingsUI documentSettings)
     {
         // ----------------------------------------------------------------
+        // PushOneImprovement (Push 1), created first to show the section at the top
+
+        if (this.pushVersion == PushVersion.VERSION_1)
+            globalSettings.getEnumSetting ("Panels follow the Push mode", CATEGORY_PUSH_ONE_IMPROVEMENT, ON_OFF_OPTIONS, ON_OFF_OPTIONS[0]).addValueObserver (value -> this.panelsFollowMode = ON_OFF_OPTIONS[1].equals (value));
+
+        // ----------------------------------------------------------------
         // Scale
 
         this.activateScaleSetting (documentSettings);
@@ -523,8 +530,6 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
         // Workflow
 
         this.activateTrackNavigationSetting (globalSettings, CATEGORY_WORKFLOW, false);
-        if (this.pushVersion == PushVersion.VERSION_1)
-            globalSettings.getEnumSetting ("Panels follow the Push mode", CATEGORY_WORKFLOW, ON_OFF_OPTIONS, ON_OFF_OPTIONS[0]).addValueObserver (value -> this.panelsFollowMode = ON_OFF_OPTIONS[1].equals (value));
         this.activateCursorKeysSettings (globalSettings);
         this.activateIncludeMasterSetting (globalSettings);
         this.activateExcludeDeactivatedItemsSetting (globalSettings);
