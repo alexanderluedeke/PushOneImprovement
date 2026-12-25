@@ -349,6 +349,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
 
     private LockState             lockState                   = LockState.OFF;
     private boolean               isScenesClipView;
+    private boolean               panelsFollowMode            = false;
 
     /** What does the ribbon send? **/
     private int                   ribbonMode                  = RIBBON_MODE_PITCH;
@@ -522,6 +523,8 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
         // Workflow
 
         this.activateTrackNavigationSetting (globalSettings, CATEGORY_WORKFLOW, false);
+        if (this.pushVersion == PushVersion.VERSION_1)
+            globalSettings.getEnumSetting ("Panels follow the Push mode", CATEGORY_WORKFLOW, ON_OFF_OPTIONS, ON_OFF_OPTIONS[0]).addValueObserver (value -> this.panelsFollowMode = ON_OFF_OPTIONS[1].equals (value));
         this.activateCursorKeysSettings (globalSettings);
         this.activateIncludeMasterSetting (globalSettings);
         this.activateExcludeDeactivatedItemsSetting (globalSettings);
@@ -833,6 +836,17 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     public void setPadThresholdPush1 (final int padThreshold)
     {
         this.padThresholdPush1 = padThreshold;
+    }
+
+
+    /**
+     * Should panels in Bitwig be shown and hidden depending on the active mode? Push 1 only.
+     *
+     * @return True if enabled
+     */
+    public boolean isPanelsFollowMode ()
+    {
+        return this.pushVersion == PushVersion.VERSION_1 && this.panelsFollowMode;
     }
 
 
