@@ -9,9 +9,12 @@ import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.framework.command.core.AbstractTriggerCommand;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.data.ITrack;
+import de.mossgrabers.framework.daw.data.bank.ITrackBank;
 import de.mossgrabers.framework.featuregroup.ModeManager;
 import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.framework.utils.ButtonEvent;
+
+import java.util.Optional;
 
 
 /**
@@ -21,8 +24,24 @@ import de.mossgrabers.framework.utils.ButtonEvent;
  */
 public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurface, PushConfiguration>
 {
-    private boolean quitMasterMode                = false;
-    private int     selectedTrackBeforeMasterMode = -1;
+    /**
+     * The track which was selected when the Master button was pressed.
+     *
+     * @param bank The bank of the track, either the normal or the FX tracks
+     * @param index The index of the track on the bank page, -1 if none was selected
+     * @param position The position of the track, to notice if the page was scrolled
+     */
+    private record PreviousTrack (ITrackBank bank, int index, int position)
+    {
+        // Intentionally empty
+    }
+
+
+    private boolean       quitMasterMode                = false;
+    private int           selectedTrackBeforeMasterMode = -1;
+
+    // Only Push 1, null if the master track was not selected with the Master button
+    private PreviousTrack previousTrack                 = null;
 
 
     /**
@@ -34,6 +53,15 @@ public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurfac
     public MastertrackCommand (final IModel model, final PushControlSurface surface)
     {
         super (model, surface);
+
+        if (this.surface.getConfiguration ().isPushModern ())
+            return;
+
+        this.surface.getModeManager ().addChangeListener ( (oldMode, newMode) -> this.handleModeChange (newMode));
+        this.model.getMasterTrack ().addSelectionObserver ( (index, isSelected) -> {
+            if (!isSelected)
+                this.previousTrack = null;
+        });
     }
 
 
@@ -83,14 +111,74 @@ public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurfac
 
         if (Modes.MASTER.equals (modeManager.getActiveID ()))
         {
-            if (this.selectedTrackBeforeMasterMode >= 0)
+            if (this.previousTrack != null)
+                this.selectPreviousTrack (this.previousTrack);
+            else if (this.selectedTrackBeforeMasterMode >= 0)
                 this.model.getCurrentTrackBank ().getItem (this.selectedTrackBeforeMasterMode).select ();
             return;
         }
 
+        this.storePreviousTrack ();
         modeManager.setActive (Modes.MASTER);
         this.model.getMasterTrack ().select ();
         final ITrack cursorTrack = this.model.getCursorTrack ();
         this.selectedTrackBeforeMasterMode = cursorTrack.doesExist () ? cursorTrack.getIndex () : -1;
+    }
+
+
+    /**
+     * Push 1: remember the selected track, before the master track gets selected.
+     */
+    private void storePreviousTrack ()
+    {
+        // Keep the track if the master track is still selected, e.g. when returning from Device mode
+        if (this.surface.getConfiguration ().isPushModern () || this.model.getMasterTrack ().isSelected ())
+            return;
+
+        final ITrackBank bank = this.model.getCurrentTrackBank ();
+        final Optional<ITrack> track = bank.getSelectedItem ();
+        this.previousTrack = track.isPresent () ? new PreviousTrack (bank, track.get ().getIndex (), track.get ().getPosition ()) : new PreviousTrack (bank, -1, -1);
+    }
+
+
+    /**
+     * Push 1: select the previous track again when a mode which shows the tracks gets active, e.g.
+     * Volume mode. Other modes like Device mode keep the master track selected, to edit its devices.
+     *
+     * @param newMode The mode which got active
+     */
+    private void handleModeChange (final Modes newMode)
+    {
+        final PreviousTrack track = this.previousTrack;
+        if (track == null || !Modes.isMixMode (newMode) || this.surface.getModeManager ().isTemporary () || !this.model.getMasterTrack ().isSelected ())
+            return;
+
+        // Delayed, since the Track button selects the 1st track if there is no selected one
+        this.surface.scheduleTask ( () -> this.selectPreviousTrack (track), 0);
+    }
+
+
+    /**
+     * Push 1: select the previous track. If it is not on the current page, e.g. because of a switch
+     * between the normal and the FX tracks, the first track of the page is selected.
+     *
+     * @param track The track to select
+     */
+    private void selectPreviousTrack (final PreviousTrack track)
+    {
+        final ITrackBank bank = this.model.getCurrentTrackBank ();
+        if (bank == track.bank () && track.index () >= 0)
+        {
+            final ITrack item = bank.getItem (track.index ());
+            if (item.doesExist () && item.getPosition () == track.position ())
+            {
+                item.select ();
+                return;
+            }
+        }
+
+        final ITrack firstItem = bank.getItem (0);
+        if (firstItem.doesExist ())
+            firstItem.select ();
     }
 }
