@@ -6,6 +6,10 @@
 - There are no automated tests. Don't claim a feature works because it builds:
   list the manual test steps for the Push 1 instead.
 - Never edit `docs/FEATURES.md`: it's generated.
+- Put every setting that switches a feature of this fork on or off in the
+  `PushOneImprovement` category (`CATEGORY_PUSH_ONE_IMPROVEMENT` in
+  `PushConfiguration`), never in an original one such as *Workflow*. Name that
+  category in the feature doc, too.
 
 ## Hardware glossary (Push 1)
 
@@ -95,7 +99,9 @@ setting that lets the user choose an action.
 - Many actions work on the focused panel, so it often takes two steps: focus the
   panel (e.g. `focus_or_toggle_device_panel`), then run the generic action (e.g.
   `select_item_at_cursor`).
-- `focus_or_toggle_*` presumably hides a panel that already has the focus. Focus
-  something else first, see `ModeHighlighter.focusPanel`.
-- Some IDs on the site look like display names (e.g. `Select next item`). An
+- `focus_or_toggle_*` hides a panel that already has the focus. Focus something
+  else first, see `DeviceParamsMode.highlightSelectedDevice`.
+- IDs that look like display names (e.g. `Select next item`) are real IDs. An
   unknown ID does nothing and gives no error, so test each one in Bitwig.
+- The header elements in the Device Panel (project, track) can't be selected:
+  tested with the API, the selection actions and the arrow keys.
