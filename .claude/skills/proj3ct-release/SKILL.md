@@ -33,13 +33,13 @@ anything, and never move, delete or create tags here.
 
 ## 2. Check the build
 
-The file to upload is `target/DrivenByMoss.bwextension`. It must come from the
+The file to upload is `target/PushOneImprovement.bwextension`. It must come from the
 tag's commit. Check `target/build-info.txt`, written by
 `../PushOneImprovement-build/build-extension.sh`:
 
 - The file exists and its `commit` equals `git rev-parse <tag>^{commit}`.
 - `clean=yes`: there were no uncommitted changes when it was built.
-- Its `sha256` equals `shasum -a 256 target/DrivenByMoss.bwextension`. If not,
+- Its `sha256` equals `shasum -a 256 target/PushOneImprovement.bwextension`. If not,
   the extension was rebuilt later, for example with `./release-macos.sh` alone.
 
 If one check fails, say which one and stop. Don't build here: the user builds
@@ -66,9 +66,10 @@ Workflow improvements for the **Ableton Push 1**, based on DrivenByMoss <version
 
 ## Install
 
-1. Download `DrivenByMoss.bwextension` below.
+1. Download `PushOneImprovement.bwextension` below.
 2. Copy it to your Bitwig extensions folder (`~/Documents/Bitwig Studio/Extensions/`
-   on macOS), replacing the original DrivenByMoss extension. Keep only one of them.
+   on macOS) and remove `DrivenByMoss.bwextension` from there, whether it is the
+   original or an earlier release of this project. Keep only one of them.
 3. Restart Bitwig, or turn the Push controller off and on in the settings.
 
 Optional features are off by default. Turn them on with `Shift + User`.
@@ -100,7 +101,7 @@ trees instead:
 Show the user, then ask whether to publish:
 
 - tag, commit and title: `PushOneImprovement <date> (based on DrivenByMoss <version>)`
-- the files to upload: `target/DrivenByMoss.bwextension` and, from the tag,
+- the files to upload: `target/PushOneImprovement.bwextension` and, from the tag,
   `DrivenByMoss-Manual.pdf` (export it with `git show <tag>:DrivenByMoss-Manual.pdf`
   into the same temporary folder, so it matches the tag and not the working tree)
 - the full release notes
@@ -108,13 +109,13 @@ Show the user, then ask whether to publish:
 The release is public as soon as it's created. Only after the user agrees:
 
 ```sh
-gh release create <tag> target/DrivenByMoss.bwextension <tmp>/DrivenByMoss-Manual.pdf \
+gh release create <tag> target/PushOneImprovement.bwextension <tmp>/DrivenByMoss-Manual.pdf \
   --verify-tag --latest \
   --title "PushOneImprovement <date> (based on DrivenByMoss <version>)" \
   --notes-file <tmp>/notes.md
 ```
 
-Keep the file name `DrivenByMoss.bwextension`: a name with a version or date makes
+Keep the file name `PushOneImprovement.bwextension`: a name with a version or date makes
 users end up with two extensions in their folder instead of replacing one.
 
 ## 5. Report

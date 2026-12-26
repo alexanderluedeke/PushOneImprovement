@@ -5,7 +5,7 @@
 #   commit=<full hash of HEAD>
 #   branch=<current branch, or HEAD when detached>
 #   clean=<yes|no>   whether tracked files had uncommitted changes
-#   sha256=<checksum of target/DrivenByMoss.bwextension>
+#   sha256=<checksum of target/PushOneImprovement.bwextension>
 #   built=<ISO 8601 time>
 #
 # Run it from the main folder, not from the build worktree.
@@ -14,7 +14,7 @@
 
 set -e
 
-EXTENSION="target/DrivenByMoss.bwextension"
+EXTENSION="target/PushOneImprovement.bwextension"
 INFO="target/build-info.txt"
 
 cd "$(git rev-parse --show-toplevel)"

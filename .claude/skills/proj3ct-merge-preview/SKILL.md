@@ -63,8 +63,9 @@ minutes. If it fails, show the first compiler or Maven error with file and line,
 and which feature branch changed that file.
 
 On success, give the full path of the newest `target/*.bwextension`. To install
-it, the user copies it to `~/Documents/Bitwig Studio/Extensions/` and restarts the
-controller in Bitwig, or Bitwig itself.
+it, the user copies it to `~/Documents/Bitwig Studio/Extensions/`, removes a
+`DrivenByMoss.bwextension` from there (same controllers, keep only one of them), and
+restarts the controller in Bitwig, or Bitwig itself.
 
 ## 4. Report
 

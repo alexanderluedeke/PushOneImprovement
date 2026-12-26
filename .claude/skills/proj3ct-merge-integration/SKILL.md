@@ -34,7 +34,7 @@ anything on `integration-preview` or `integration`.
    counts as built from `integration-preview` only if all of these hold:
    - the file exists and its `commit` equals `git rev-parse integration-preview`,
    - `clean=yes`,
-   - its `sha256` equals `shasum -a 256 target/DrivenByMoss.bwextension`.
+   - its `sha256` equals `shasum -a 256 target/PushOneImprovement.bwextension`.
    If one fails, say which one, warn that this exact state was probably not
    built and tested, and ask whether to go on anyway.
 7. If local `integration-preview` and `origin/integration` are already the same
