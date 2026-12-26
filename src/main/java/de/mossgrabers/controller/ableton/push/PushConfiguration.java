@@ -350,7 +350,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
 
     private LockState             lockState                   = LockState.OFF;
     private boolean               isScenesClipView;
-    private boolean               panelsFollowMode            = false;
+    private boolean               panelsFollowMode            = true;
 
     /** What does the ribbon send? **/
     private int                   ribbonMode                  = RIBBON_MODE_PITCH;
@@ -475,7 +475,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
         // PushOneImprovement (Push 1), created first to show the section at the top
 
         if (this.pushVersion == PushVersion.VERSION_1)
-            globalSettings.getEnumSetting ("Panels follow the Push mode", CATEGORY_PUSH_ONE_IMPROVEMENT, ON_OFF_OPTIONS, ON_OFF_OPTIONS[0]).addValueObserver (value -> this.panelsFollowMode = ON_OFF_OPTIONS[1].equals (value));
+            globalSettings.getEnumSetting ("Panels follow the Push mode", CATEGORY_PUSH_ONE_IMPROVEMENT, ON_OFF_OPTIONS, ON_OFF_OPTIONS[1]).addValueObserver (value -> this.panelsFollowMode = ON_OFF_OPTIONS[1].equals (value));
 
         // ----------------------------------------------------------------
         // Scale
