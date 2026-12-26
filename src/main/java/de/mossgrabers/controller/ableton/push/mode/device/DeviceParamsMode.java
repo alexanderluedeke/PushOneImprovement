@@ -16,6 +16,7 @@ import de.mossgrabers.framework.controller.display.IGraphicDisplay;
 import de.mossgrabers.framework.controller.display.ITextDisplay;
 import de.mossgrabers.framework.controller.valuechanger.IValueChanger;
 import de.mossgrabers.framework.daw.DAWColor;
+import de.mossgrabers.framework.daw.IApplication;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.constants.Capability;
@@ -165,6 +166,7 @@ public class DeviceParamsMode extends BaseMode<IParameter>
             if (cd.getIndex () != index)
             {
                 cd.getDeviceBank ().getItem (index).select ();
+                this.highlightSelectedDevice ();
                 return;
             }
 
@@ -188,6 +190,37 @@ public class DeviceParamsMode extends BaseMode<IParameter>
         // LONG press - move upwards
         this.surface.setTriggerConsumed (ButtonID.get (ButtonID.ROW1_1, index));
         this.moveUp ();
+    }
+
+
+    /**
+     * Push 1: highlight the cursor device in Bitwig as after a click, if enabled in the settings.
+     */
+    public void highlightCursorDevice ()
+    {
+        final ICursorDevice cd = this.model.getCursorDevice ();
+        if (!this.surface.getConfiguration ().isHighlightSelectedDevice () || !cd.doesExist ())
+            return;
+        cd.select ();
+        this.highlightSelectedDevice ();
+    }
+
+
+    /**
+     * Push 1: if enabled in the settings, focus the Device Panel in Bitwig, and show it if it is
+     * hidden, then select the device at its cursor. This highlights the selected device as after a
+     * click. The track headers are focused first, since the "focus or toggle" action hides a panel
+     * which already has the focus.
+     */
+    private void highlightSelectedDevice ()
+    {
+        if (!this.surface.getConfiguration ().isHighlightSelectedDevice ())
+            return;
+
+        final IApplication application = this.model.getApplication ();
+        application.invokeAction ("focus_track_header_area");
+        application.invokeAction ("focus_or_toggle_device_panel");
+        application.invokeAction ("select_item_at_cursor");
     }
 
 
