@@ -345,8 +345,20 @@ public abstract class AbstractSessionView<S extends IControlSurface<C>, C extend
             final ITrack t = tb.getItem (x);
             final ISlotBank slotBank = t.getSlotBank ();
             for (int y = 0; y < this.rows; y++)
-                this.drawPad (slotBank.getItem (y), flipSession ? y : x, flipSession ? x : y, t.isRecArm ());
+                this.drawPad (slotBank.getItem (y), flipSession ? y : x, flipSession ? x : y, this.isRecArmShown (t));
         }
+    }
+
+
+    /**
+     * Check if the session grid shows the track as record armed.
+     *
+     * @param track The track
+     * @return True if the empty slots of the track are drawn in the record armed color
+     */
+    protected boolean isRecArmShown (final ITrack track)
+    {
+        return track.isRecArm ();
     }
 
 
