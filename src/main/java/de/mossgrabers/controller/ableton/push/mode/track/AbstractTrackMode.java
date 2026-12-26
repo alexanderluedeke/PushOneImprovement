@@ -444,7 +444,8 @@ public abstract class AbstractTrackMode extends BaseMode<ITrack>
                 }
             }
 
-            if (!track.doesExist ())
+            // A deactivated track doesn't show its mute or solo state
+            if (!track.doesExist () || !track.isActivated ())
                 return PushColorManager.PUSH1_COLOR_BLACK;
 
             switch (config.getLockState ())
