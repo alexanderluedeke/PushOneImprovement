@@ -23,6 +23,7 @@ public class ModePanels
     /** The panels to show for a mode. The Inspector Panel is always shown. */
     private enum Layout
     {
+        TRACK(true, false),
         VOLUME(true, true),
         DEVICE(true, false),
         TRACK_REMOTE(true, false),
@@ -123,6 +124,9 @@ public class ModePanels
 
         switch (modeID)
         {
+            case TRACK:
+                return Layout.TRACK;
+
             case VOLUME:
                 return Layout.VOLUME;
 
