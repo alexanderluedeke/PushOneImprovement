@@ -264,6 +264,10 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    /** Push 1: shows and hides panels in Bitwig depending on the active mode. */
+    private ModePanels modePanels;
+
+
     /** {@inheritDoc} */
     @Override
     public void flush ()
@@ -272,6 +276,13 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         if (this.touchstripCommand != null)
             this.touchstripCommand.updateValue ();
+
+        if (this.pushVersion == PushVersion.VERSION_1)
+        {
+            if (this.modePanels == null)
+                this.modePanels = new ModePanels (this.getSurface (), this.model, this.configuration);
+            this.modePanels.update ();
+        }
     }
 
 
