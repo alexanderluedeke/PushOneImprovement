@@ -29,8 +29,9 @@ You need JDK 21 and [Maven](https://maven.apache.org/install.html).
    | Linux   | `release-linux.sh`    | OpenJDK 21, or the path set in the script |
    | Windows | `release-windows.cmd` | Environment variable `JAVA_HOME21`        |
 
-2. Install `target/DrivenByMoss.bwextension` as described in the
-   [manual](DrivenByMoss-Manual.pdf). It replaces the original DrivenByMoss extension.
+2. Install `target/PushOneImprovement.bwextension` as described in the
+   [manual](DrivenByMoss-Manual.pdf). Remove `DrivenByMoss.bwextension` from the
+   extensions folder: both contain the same controllers, so keep only one of them.
 
 ## Development
 
