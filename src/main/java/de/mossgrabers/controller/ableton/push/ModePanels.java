@@ -20,23 +20,25 @@ import de.mossgrabers.framework.mode.Modes;
  */
 public class ModePanels
 {
-    /** The panels to show for a mode. The Inspector Panel is always shown. */
+    /** The panels to show for a mode: Inspector Panel, Device Panel, Project Panel. */
     private enum Layout
     {
-        TRACK(true, false),
-        VOLUME(true, true),
-        DEVICE(true, false),
-        TRACK_REMOTE(true, false),
-        PROJECT_REMOTE(false, true),
-        MASTER(true, true);
+        TRACK(true, true, false),
+        VOLUME(true, true, true),
+        DEVICE(false, true, false),
+        TRACK_REMOTE(true, true, false),
+        PROJECT_REMOTE(false, false, true),
+        MASTER(false, true, true);
 
 
+        private final boolean showInspector;
         private final boolean showDevicePanel;
         private final boolean showProjectPanel;
 
 
-        private Layout (final boolean showDevicePanel, final boolean showProjectPanel)
+        private Layout (final boolean showInspector, final boolean showDevicePanel, final boolean showProjectPanel)
         {
+            this.showInspector = showInspector;
             this.showDevicePanel = showDevicePanel;
             this.showProjectPanel = showProjectPanel;
         }
@@ -46,6 +48,7 @@ public class ModePanels
     // IDs of Bitwig actions
     private static final String      ACTION_FOCUS_TRACK_HEADERS  = "focus_track_header_area";
     private static final String      ACTION_FOCUS_INSPECTOR      = "focus_or_toggle_inspector";
+    private static final String      ACTION_TOGGLE_INSPECTOR     = "toggle_inspector";
     private static final String      ACTION_FOCUS_DEVICE_PANEL   = "focus_or_toggle_device_panel";
     private static final String      ACTION_TOGGLE_DEVICE_PANEL  = "toggle_device_panel";
     private static final String      ACTION_FOCUS_PROJECT_PANEL  = "focus_or_toggle_song_panel";
@@ -97,7 +100,7 @@ public class ModePanels
             return;
 
         final IApplication application = this.model.getApplication ();
-        showPanel (application, ACTION_FOCUS_INSPECTOR);
+        setPanelVisible (application, layout.showInspector, ACTION_FOCUS_INSPECTOR, ACTION_TOGGLE_INSPECTOR);
         setPanelVisible (application, layout.showProjectPanel, ACTION_FOCUS_PROJECT_PANEL, ACTION_TOGGLE_PROJECT_PANEL);
         setPanelVisible (application, layout.showDevicePanel, ACTION_FOCUS_DEVICE_PANEL, ACTION_TOGGLE_DEVICE_PANEL);
 
