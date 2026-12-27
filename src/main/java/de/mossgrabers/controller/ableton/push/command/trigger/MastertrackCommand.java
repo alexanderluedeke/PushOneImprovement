@@ -111,9 +111,8 @@ public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurfac
 
         if (Modes.MASTER.equals (modeManager.getActiveID ()))
         {
-            if (this.previousTrack != null)
-                this.selectPreviousTrack (this.previousTrack);
-            else if (this.selectedTrackBeforeMasterMode >= 0)
+            // Push 1 stays in Master mode, use e.g. the Volume or Track button to leave it
+            if (this.surface.getConfiguration ().isPushModern () && this.selectedTrackBeforeMasterMode >= 0)
                 this.model.getCurrentTrackBank ().getItem (this.selectedTrackBeforeMasterMode).select ();
             return;
         }
