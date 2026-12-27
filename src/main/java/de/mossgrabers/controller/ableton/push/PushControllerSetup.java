@@ -1168,8 +1168,9 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
 
     /**
-     * Get the color of the Master button. It is lit in Master mode and dim otherwise. On Push 1,
-     * while the scene buttons show the master volume meter, it blinks slowly.
+     * Get the color of the Master button. It is bright in Master mode. On Push 1, it blinks slowly
+     * while the scene buttons show the master volume meter, or if the master track is still selected
+     * in another mode, e.g. Device mode, and is off otherwise. On Push 2 and 3 it is dim otherwise.
      *
      * @return The color index
      */
@@ -1181,6 +1182,8 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
             return hiColor + 1;
         if (Modes.isMasterMode (this.getSurface ().getModeManager ().getActiveID ()))
             return hiColor;
+        if (this.pushVersion == PushVersion.VERSION_1)
+            return this.model.getMasterTrack ().isSelected () ? hiColor + 1 : this.colorManager.getColorIndex (ColorManager.BUTTON_STATE_OFF);
         return this.colorManager.getColorIndex (PushColorManager.PUSH_BUTTON_STATE_MASTER_ON);
     }
 }
