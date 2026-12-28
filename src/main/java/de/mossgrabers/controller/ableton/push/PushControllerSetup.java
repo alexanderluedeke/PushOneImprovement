@@ -623,7 +623,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         }, PushColorManager.PUSH_BUTTON_STATE_REC_ON, PushColorManager.PUSH_BUTTON_STATE_REC_HI, PushColorManager.PUSH_BUTTON_STATE_OVR_ON, PushColorManager.PUSH_BUTTON_STATE_OVR_HI);
 
-        this.addButton (ButtonID.TRACK, this.pushVersion == PushVersion.VERSION_1 ? "Track" : "Mix", new TrackCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_TRACK, () -> this.pushVersion == PushVersion.VERSION_1 ? modeManager.isActive (Modes.TRACK) : Modes.isMixMode (modeManager.getActiveID ()));
+        this.addButton (ButtonID.TRACK, this.pushVersion == PushVersion.VERSION_1 ? "Track" : "Mix", new TrackCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_TRACK, () -> this.pushVersion == PushVersion.VERSION_1 ? modeManager.isActive (Modes.TRACK, Modes.MASTER) : Modes.isMixMode (modeManager.getActiveID ()));
         this.addButton (ButtonID.DEVICE, "Device", new DeviceCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_DEVICE, () -> Modes.isDeviceMode (modeManager.getActiveID ()));
 
         this.addButton (ButtonID.CLIP, "Clip", new ClipCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_CLIP, () -> modeManager.isActive (Modes.CLIP));
