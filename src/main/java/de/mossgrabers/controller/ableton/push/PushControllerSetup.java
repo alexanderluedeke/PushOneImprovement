@@ -647,7 +647,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         this.addMuteSoloButton (surface, ButtonID.MUTE, "Mute", new MuteCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_MUTE, this::getMuteLedState, PushColorManager.PUSH_BUTTON_STATE_MUTE_HI);
         this.addMuteSoloButton (surface, ButtonID.SOLO, "Solo", new SoloCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SOLO, this::getSoloLedState, PushColorManager.PUSH_BUTTON_STATE_SOLO_HI);
-        this.addButton (ButtonID.SCALES, "Scale", new ScalesCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SCALES, this::isScaleButtonActive);
+        this.addButton (ButtonID.SCALES, "Scale", new ScalesCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SCALES, this::getScaleButtonState, ColorManager.BUTTON_STATE_OFF, ColorManager.BUTTON_STATE_ON, ColorManager.BUTTON_STATE_HI);
         this.addButton (ButtonID.ACCENT, "Accent", new AccentCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_ACCENT, this.configuration::isAccentActive);
         this.addButton (ButtonID.ADD_EFFECT, "Add Device", new PushAddEffectCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_ADD_EFFECT);
         this.addButton (ButtonID.ADD_TRACK, "Add Track", new ModeSelectCommand<> (this.model, surface, Modes.ADD_TRACK), isPush3 ? PushControlSurface.PUSH_BUTTON_ADD : PushControlSurface.PUSH_BUTTON_ADD_TRACK);
@@ -1096,6 +1096,20 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         surface.updateMPE ();
         surface.getDisplay ().cancelNotification ();
+    }
+
+
+    /**
+     * Get the state of the Scale button. It is off if it opens Track Remote but the master track is
+     * selected, which has no track remotes.
+     *
+     * @return 0 = off, 1 = dim, 2 = bright
+     */
+    private int getScaleButtonState ()
+    {
+        if (this.isScaleButtonActive ())
+            return 2;
+        return this.configuration.isScaleButtonTrackRemoteEnabled () && this.model.getMasterTrack ().isSelected () ? 0 : 1;
     }
 
 

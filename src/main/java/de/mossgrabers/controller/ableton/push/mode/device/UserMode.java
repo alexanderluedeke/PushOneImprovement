@@ -68,6 +68,17 @@ public class UserMode extends BaseMode<IParameter>
 
     /** {@inheritDoc} */
     @Override
+    public void onActivate ()
+    {
+        super.onActivate ();
+
+        if (!this.hasTrackRemotes ())
+            this.selectProjectMode ();
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
     public void onKnobTouch (final int index, final boolean isTouched)
     {
         this.setTouchedKnob (index, isTouched);
@@ -119,7 +130,7 @@ public class UserMode extends BaseMode<IParameter>
         index = this.isButtonRow (1, buttonID);
         if (index >= 0)
         {
-            if (index > 1)
+            if (index > 1 || index == 1 && !this.hasTrackRemotes ())
                 return offColor;
 
             final int selectedColor = this.isPushModern ? PushColorManager.PUSH2_COLOR2_WHITE : PushColorManager.PUSH1_COLOR2_WHITE;
@@ -135,8 +146,19 @@ public class UserMode extends BaseMode<IParameter>
     @Override
     public void onSecondRow (final int index, final ButtonEvent event)
     {
-        if (event == ButtonEvent.UP && index <= 1)
+        if (event == ButtonEvent.UP && (index == 0 || index == 1 && this.hasTrackRemotes ()))
             this.setMode (index == 0);
+    }
+
+
+    /**
+     * Push 1: the master track has no track remotes, only the project remotes.
+     *
+     * @return False if the master track is selected
+     */
+    private boolean hasTrackRemotes ()
+    {
+        return this.isPushModern || !this.model.getMasterTrack ().isSelected ();
     }
 
 
