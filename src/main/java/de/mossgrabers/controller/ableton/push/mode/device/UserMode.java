@@ -66,6 +66,17 @@ public class UserMode extends BaseMode<IParameter>
     }
 
 
+    /**
+     * Are the Project Remote controls shown, not the Track Remote controls?
+     *
+     * @return True if the Project Remote controls are shown
+     */
+    public boolean isProjectRemote ()
+    {
+        return this.isProjectMode;
+    }
+
+
     /** {@inheritDoc} */
     @Override
     public void onKnobTouch (final int index, final boolean isTouched)
