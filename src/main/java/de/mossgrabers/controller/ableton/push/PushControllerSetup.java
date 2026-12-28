@@ -1168,9 +1168,10 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
 
     /**
-     * Get the color of the Master button. It is bright in Master mode. On Push 1, it blinks slowly
-     * while the scene buttons show the master volume meter, or if the master track is still selected
-     * in another mode, e.g. Device mode, and is off otherwise. On Push 2 and 3 it is dim otherwise.
+     * Get the color of the Master button. On Push 1, it blinks slowly if the master track is
+     * selected, e.g. in Master mode or Device mode, or while the scene buttons show the master volume
+     * meter. It is bright in Frame mode and off otherwise. On Push 2 and 3 it is bright in Master
+     * mode and dim otherwise.
      *
      * @return The color index
      */
@@ -1180,10 +1181,11 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         // Push 1 encodes slow blinking in the value itself: lit (4) + 1
         if (this.pushVersion == PushVersion.VERSION_1 && this.getSurface ().getTextDisplay () instanceof final Push1Display push1Display && push1Display.isVolumeIndicatorActive ())
             return hiColor + 1;
-        if (Modes.isMasterMode (this.getSurface ().getModeManager ().getActiveID ()))
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+        if (this.pushVersion == PushVersion.VERSION_1 && (modeManager.isActive (Modes.MASTER) || this.model.getMasterTrack ().isSelected ()))
+            return hiColor + 1;
+        if (Modes.isMasterMode (modeManager.getActiveID ()))
             return hiColor;
-        if (this.pushVersion == PushVersion.VERSION_1)
-            return this.model.getMasterTrack ().isSelected () ? hiColor + 1 : this.colorManager.getColorIndex (ColorManager.BUTTON_STATE_OFF);
-        return this.colorManager.getColorIndex (PushColorManager.PUSH_BUTTON_STATE_MASTER_ON);
+        return this.colorManager.getColorIndex (this.pushVersion == PushVersion.VERSION_1 ? ColorManager.BUTTON_STATE_OFF : PushColorManager.PUSH_BUTTON_STATE_MASTER_ON);
     }
 }
