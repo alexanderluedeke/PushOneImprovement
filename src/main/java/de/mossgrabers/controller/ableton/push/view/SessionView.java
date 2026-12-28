@@ -104,6 +104,28 @@ public class SessionView extends AbstractSessionView<PushControlSurface, PushCon
 
     /** {@inheritDoc} */
     @Override
+    protected boolean isRecArmShown (final ITrack track)
+    {
+        // Push 1: a deactivated track keeps its record arm but doesn't show it
+        if (!this.surface.getConfiguration ().isPushModern () && !track.isActivated ())
+            return false;
+        return super.isRecArmShown (track);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected void handleRecording (final ITrack track, final ISlot slot)
+    {
+        // Push 1: the empty slots of a deactivated track are not lit, so pressing them does nothing
+        if (!this.surface.getConfiguration ().isPushModern () && !track.isActivated ())
+            return;
+        super.handleRecording (track, slot);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
     public boolean isBirdsEyeActive ()
     {
         return this.surface.isShiftPressed () && this.surface.isSelectPressed ();
