@@ -59,8 +59,15 @@ commit, a clean-tree flag and the extension's checksum, which
 `./release-macos.sh` directly here.
 
 The build runs `mvn clean install package` with Java 21 and can take several
-minutes. If it fails, show the first compiler or Maven error with file and line,
-and which feature branch changed that file.
+minutes. It also runs the automated tests in `src/test`; a failing test stops the
+build.
+
+- If it fails to compile, show the first compiler or Maven error with file and
+  line, and which feature branch changed that file.
+- If tests fail, list them by their display name with the expected and the actual
+  value, and the feature branch each test file comes from. A test that passes on
+  its own branch but fails here means that two features don't work together: say
+  which ones, if that is easy to tell. Don't fix or disable the test here.
 
 On success, give the full path of the newest `target/*.bwextension`. To install
 it, the user copies it to `~/Documents/Bitwig Studio/Extensions/`, removes a
@@ -73,8 +80,10 @@ restarts the controller in Bitwig, or Bitwig itself.
   that is easy to tell.
 - Whether `docs/FEATURES.md` and the README feature list were regenerated.
 - Build result and the extension's path.
+- **Automated tests:** how many passed, failed and were skipped, and why the
+  skipped ones were skipped.
 - **Manual test steps:** a successful build doesn't mean the features work, and
-  there are no automated tests. For each file in `docs/features/`, in order, write
+  the automated tests cover only some of them, with a mock of Bitwig. For each file in `docs/features/`, in order, write
   2–4 short steps to check that feature on the Push 1, based on its description.
 Finally, switch back to the branch noted in step 1 and say so. The built
 extension in `target/` is ignored by Git and stays in place.

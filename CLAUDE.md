@@ -3,8 +3,15 @@
 - Check the current branch before editing. Never edit or commit on
   `integration-preview` or `integration`.
 - Never run the merge script, push, or update `integration` unless asked.
-- There are no automated tests. Don't claim a feature works because it builds:
-  list the manual test steps for the Push 1 instead.
+- Automated tests in `src/test` cover only some features, and they run against a
+  mock of Bitwig (`MockBitwig`, `MockPush1`). Don't claim a feature works because
+  it builds or the tests pass: list the manual test steps for the Push 1, too.
+- After changing Push code, run the tests with Java 21: `mvn -o test`.
+- Put a test into the feature branch that introduces the rule it checks, never
+  into a separate branch for tests: one test file per feature, which checks only
+  the rules of that feature, so it passes on its branch alone. If a test needs
+  another feature, skip it while that one isn't merged. Changes to the mock
+  belong in `refactorings`.
 - Never edit `docs/FEATURES.md`: it's generated.
 - Put every setting that switches a feature of this fork on or off in the
   `PushOneImprovement` category (`CATEGORY_PUSH_ONE_IMPROVEMENT` in
@@ -61,8 +68,9 @@ What each button type can show (from `PushColorManager`, the `PUSH1_*` values):
   set by the hardware (see `MONOCHROME_BUTTONS`). The value sets only
   brightness and blinking: 0 off, 1 dim, 2 dim blinking slowly, 3 dim
   blinking fast, 4 bright, 5 bright blinking slowly, 6 bright blinking fast.
-  Example: the Master button is dim (1), bright in Master mode (4), and
-  blinks slowly (5) while the scene buttons show the master volume meter.
+  Example: the Master button is dim (1), bright in Frame mode (4), and blinks
+  slowly (5) while the master track is selected, e.g. in Master mode, or while
+  the scene buttons show the master volume meter.
 
 ## Modes and views
 
