@@ -61,7 +61,9 @@ The `build` branch contains the merge script.
    `docs/FEATURES.md`, because it is generated from these files.
 3. Push the branch. Only pushed branches are merged.
 4. Run `merge-all-features-to-preview.sh` from the `build` branch.
-5. Build `integration-preview` and test it on a Push 1. There are no automated tests.
+5. Build `integration-preview` and test it on a Push 1. The build also runs the automated tests in
+   `src/test`. They use a mock of Bitwig and cover only some features, so they do not replace the
+   test on the Push 1.
 6. If everything works, bring it into `integration`.
 
 Fix bugs and merge conflicts in the feature branch, not in `integration-preview`.
