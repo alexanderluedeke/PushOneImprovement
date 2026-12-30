@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * The lights of the Volume and Pan/Send buttons show if the normal or the FX tracks are active.
- *
+ * <p>
  * Each test starts in Volume mode with Track 3 selected and Pan/Send set to open the FX tracks.
  */
 @DisplayName("Volume and Pan/Send button lights")
