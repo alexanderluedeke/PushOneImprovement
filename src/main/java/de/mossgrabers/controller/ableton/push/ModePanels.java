@@ -14,7 +14,7 @@ import de.mossgrabers.framework.mode.Modes;
 
 /**
  * Push 1: show and hide panels of Bitwig depending on the active mode.
- *
+ * <p>
  * Checked on every flush rather than on mode changes, because User mode switches between Project
  * and Track Remote controls without a mode change.
  */
