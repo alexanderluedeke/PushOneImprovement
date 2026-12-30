@@ -112,6 +112,34 @@ class TrackBankButtonLightTest
 
 
     @Test
+    @DisplayName("Shift + Pan/Send, Track on normal tracks: Volume blinks")
+    void volumeBlinksAfterPanMode ()
+    {
+        this.push.hold (ButtonID.SHIFT);
+        this.push.press (PAN_SEND);
+        this.push.release (ButtonID.SHIFT);
+        this.push.press (TRACK);
+
+        assertEquals (Modes.TRACK, this.push.activeMode ());
+        this.assertLights (Light.BRIGHT_BLINKING_SLOWLY, Light.DIM);
+    }
+
+
+    @Test
+    @DisplayName("FX track selected in Bitwig: the Push stays on the normal tracks, Volume blinks")
+    void volumeBlinksAfterSelectingFxTrackInBitwig ()
+    {
+        this.push.press (DEVICE);
+        this.bitwig.selectFxTrack (1);
+        this.push.settle ();
+
+        assertEquals ("FX 1", this.bitwig.selectedTrack ());
+        assertEquals (Modes.DEVICE_PARAMS, this.push.activeMode ());
+        this.assertLights (Light.BRIGHT_BLINKING_SLOWLY, Light.DIM);
+    }
+
+
+    @Test
     @DisplayName("Project Remote: both are dim")
     void bothAreDimInProjectRemote ()
     {
