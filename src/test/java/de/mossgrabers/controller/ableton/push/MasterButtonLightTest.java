@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * The light of the Master button shows if the master track is selected.
- *
+ * <p>
  * Each test starts in Volume mode with Track 3 selected.
  */
 @DisplayName("Master button light")
