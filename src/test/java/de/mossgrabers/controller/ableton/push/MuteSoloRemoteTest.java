@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * Mute and Solo are off and have no function in Track Remote and Project Remote. In all tests there
  * are muted and soloed tracks and Mute is selected.
- *
+ * <p>
  * Each test starts in Volume mode with Track 3 selected.
  */
 @DisplayName("Mute and Solo in Track Remote and Project Remote")
