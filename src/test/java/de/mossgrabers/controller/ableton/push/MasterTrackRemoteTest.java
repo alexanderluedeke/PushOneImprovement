@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * The master track has no track remotes, only the project remotes. The Scale button is set to open
  * Track Remote.
- *
+ * <p>
  * Each test starts in Volume mode with Track 3 selected.
  */
 @DisplayName("Track Remote with the master track")
