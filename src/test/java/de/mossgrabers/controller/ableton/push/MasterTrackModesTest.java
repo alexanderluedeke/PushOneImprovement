@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * Track, Device and Project Remote stay with the master track, Volume and Pan/Send leave it.
- *
+ * <p>
  * Each test starts in Volume mode with Track 3 selected.
  */
 @DisplayName("Modes with the master track")
