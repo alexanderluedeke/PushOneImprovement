@@ -41,7 +41,7 @@ import java.util.Optional;
 /**
  * A mock of Bitwig with some tracks, FX tracks and the master track. It is a simplified, working
  * Bitwig, which remembers the selected track. It is not a mock created with a library like Mockito.
- *
+ * <p>
  * As in Bitwig, a selection is not reported immediately but a moment later. Time is simulated, tests
  * do not have to wait.
  */
