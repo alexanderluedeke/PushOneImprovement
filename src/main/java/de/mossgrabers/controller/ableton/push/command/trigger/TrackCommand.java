@@ -81,6 +81,13 @@ public class TrackCommand extends AbstractTriggerCommand<PushControlSurface, Pus
                     return;
                 }
 
+                // Stay with the master track, use the Volume or Pan/Send button to leave it
+                if (Modes.MASTER.equals (currentMode) || this.model.getMasterTrack ().isSelected ())
+                {
+                    modeManager.setActive (Modes.MASTER);
+                    return;
+                }
+
                 if (Modes.TRACK.equals (currentMode))
                 {
                     // Pan/Send already provides the FX-track volume shortcut.
