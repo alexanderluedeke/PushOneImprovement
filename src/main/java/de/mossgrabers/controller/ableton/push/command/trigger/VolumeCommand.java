@@ -63,9 +63,9 @@ public class VolumeCommand extends AbstractTriggerCommand<PushControlSurface, Pu
             return;
         }
 
-        // Optional Push 1 behaviour: keep Volume as a one-way mode button.
+        // Push 1: keep Volume as a one-way mode button.
         // Shift + Volume explicitly selects the original second-press view.
-        if (!config.isPushModern () && config.isVolumeButtonIgnoreDoublePressEnabled ())
+        if (!config.isPushModern ())
         {
             if (this.surface.isShiftPressed ())
             {
