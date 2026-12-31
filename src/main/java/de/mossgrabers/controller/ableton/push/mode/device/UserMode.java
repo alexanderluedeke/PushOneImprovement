@@ -217,4 +217,15 @@ public class UserMode extends BaseMode<IParameter>
             display.addParameterElement (i == 1 ? trackHeader : TOP_MENU[i], isTopMenuSelected, bottomMenu, bottomMenuIcon, bottomMenuColor, isBottomMenuOn, parameterName, parameterValue, parameterValueStr, parameterIsActive, parameterModulatedValue);
         }
     }
+
+
+    /**
+     * Are the Track Remote controls shown, not the Project Remote controls?
+     *
+     * @return True if the Track Remote controls are shown
+     */
+    public boolean isTrackRemote ()
+    {
+        return !this.isProjectMode;
+    }
 }

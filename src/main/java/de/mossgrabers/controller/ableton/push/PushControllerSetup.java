@@ -270,6 +270,45 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    /**
+     * Push 1: get the color of the Volume or Pan/Send button. It is bright in its own mode. In other
+     * modes which show the selected track, the button which leads back to the active track bank blinks
+     * slowly: Volume for the normal tracks, Pan/Send for the FX tracks.
+     *
+     * @param isActive True if the mode of the button is active
+     * @param isEffectTrackButton True for the button of the FX tracks, false for the normal tracks
+     * @return The color index
+     */
+    private int getTrackBankButtonColor (final boolean isActive, final boolean isEffectTrackButton)
+    {
+        final int hiColor = this.colorManager.getColorIndex (ColorManager.BUTTON_STATE_HI);
+        if (isActive)
+            return hiColor;
+        // Push 1 encodes slow blinking in the value itself: bright (4) + 1
+        if (this.isTrackBankIndicated () && this.model.isEffectTrackBankActive () == isEffectTrackButton)
+            return hiColor + 1;
+        return this.colorManager.getColorIndex (ColorManager.BUTTON_STATE_ON);
+    }
+
+
+    /**
+     * Push 1: check if the Volume or Pan/Send button should indicate the active track bank. Only if
+     * Pan/Send is set to open the FX tracks. The master track belongs to neither of the banks.
+     *
+     * @return True to indicate it
+     */
+    private boolean isTrackBankIndicated ()
+    {
+        if (!this.configuration.isPanSendButtonFxVolumeEnabled () || this.model.getMasterTrack ().isSelected ())
+            return false;
+
+        final ModeManager modeManager = this.getSurface ().getModeManager ();
+        if (modeManager.isActive (Modes.USER))
+            return ((UserMode) modeManager.get (Modes.USER)).isTrackRemote ();
+        return modeManager.isActive (Modes.TRACK, Modes.CLIP) || Modes.isDeviceMode (modeManager.getActiveID ());
+    }
+
+
     private boolean isVolumeButtonActive ()
     {
         final ModeManager modeManager = this.getSurface ().getModeManager ();
@@ -676,8 +715,8 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         if (this.pushVersion == PushVersion.VERSION_1)
         {
-            this.addButton (ButtonID.VOLUME, "Volume", new VolumeCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_VOLUME, this::isVolumeButtonActive);
-            this.addButton (ButtonID.PAN_SEND, "Pan/Send", new PanSendCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_PAN_SEND, this::isPanSendButtonActive);
+            this.addButton (ButtonID.VOLUME, "Volume", new VolumeCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_VOLUME, () -> this.getTrackBankButtonColor (this.isVolumeButtonActive (), false));
+            this.addButton (ButtonID.PAN_SEND, "Pan/Send", new PanSendCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_PAN_SEND, () -> this.getTrackBankButtonColor (this.isPanSendButtonActive (), true));
             this.addButton (ButtonID.SETUP, "User", new SetupCommand (this.pushVersion, this.model, surface), PushControlSurface.PUSH_BUTTON_USER_MODE, this::isUserButtonActive);
         }
         else
