@@ -95,8 +95,9 @@ Keep the reference about the Push 1 only:
    commit (short hash).
 2. Search for leftovers: `Push 2`, `Push 3`, `2/3`, `Mix`, `Layout`, `Convert`,
    `Hot Swap`, `Lock`. Each remaining hit must be about the Push 1.
-3. Check that the chapter numbers have no gaps and that the source section map
-   still names existing headings of the original.
+3. Check that the chapter numbers have no gaps, that the table of contents lists
+   every `##` and `###` heading with a working link, and that the source section
+   map still names existing headings of the original.
 4. Read `git diff -- Ableton-Push-Controls.md` once completely. Undo changes that
    have no reason in step 3 or 4.
 5. Delete the temporary clone.
