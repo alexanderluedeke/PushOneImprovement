@@ -56,7 +56,8 @@ public class MuteCommand extends AbstractTriggerCommand<PushControlSurface, Push
         final PushConfiguration config = this.surface.getConfiguration ();
         if (!config.isPushModern ())
         {
-            if (event == ButtonEvent.DOWN)
+            // Without a function in Track and Project Remote, the Row 2 buttons do not mute or solo there
+            if (event == ButtonEvent.DOWN && !this.surface.getModeManager ().isActive (Modes.USER))
                 config.setLockState (LockState.MUTE);
             return;
         }
