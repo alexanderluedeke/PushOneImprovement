@@ -17,8 +17,8 @@ import java.util.List;
 
 
 /**
- * The master track has no track remotes, only the project remotes. The Scale button is set to open
- * Track Remote.
+ * The master track has no track remotes, only the project remotes. The Scale button
+ * opens Track Remote.
  * <p>
  * Each test starts in Volume mode with Track 3 selected.
  */
@@ -32,8 +32,6 @@ class MasterTrackRemoteTest
     private static final ButtonID PROJECT_REMOTE = ButtonID.SETUP;
     private static final ButtonID ROW2_BUTTON2   = ButtonID.ROW2_2;
 
-    private static final String   SCALE_SETTING  = "Scale button switches to Track Remote parameters";
-
     private final MockBitwig bitwig = new MockBitwig (5, 3);
     private MockPush1        push;
 
@@ -42,7 +40,6 @@ class MasterTrackRemoteTest
     void startInVolumeModeWithTrack3 ()
     {
         this.push = new MockPush1 (this.bitwig);
-        this.push.changeSetting (SCALE_SETTING, "On");
         this.bitwig.selectTrack (3);
         this.push.settle ();
         this.push.press (VOLUME);
@@ -102,19 +99,6 @@ class MasterTrackRemoteTest
         this.push.press (TRACK_REMOTE);
         this.push.release (ButtonID.SHIFT);
 
-        assertEquals (Modes.SCALES, this.push.activeMode ());
-    }
-
-
-    @Test
-    @DisplayName("Master, Scale with its original function: dim, opens the Scales view")
-    void originalScaleButton ()
-    {
-        this.push.changeSetting (SCALE_SETTING, "Off");
-        this.push.press (MASTER);
-        assertEquals (Light.DIM, this.push.light (TRACK_REMOTE));
-
-        this.push.press (TRACK_REMOTE);
         assertEquals (Modes.SCALES, this.push.activeMode ());
     }
 
