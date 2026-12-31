@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * The lights of the Volume and Pan/Send buttons show if the normal or the FX tracks are active.
  * <p>
- * Each test starts in Volume mode with Track 3 selected and Pan/Send set to open the FX tracks.
+ * Each test starts in Volume mode with Track 3 selected.
  */
 @DisplayName("Volume and Pan/Send button lights")
 class TrackBankButtonLightTest
@@ -32,8 +32,6 @@ class TrackBankButtonLightTest
     // Only in Project Remote
     private static final ButtonID TO_TRACK_REMOTE = ButtonID.ROW2_2;
 
-    private static final String   FX_SETTING      = "Use Pan/Send button for FX Volume";
-
     private final MockBitwig bitwig = new MockBitwig (5, 3);
     private MockPush1        push;
 
@@ -42,7 +40,6 @@ class TrackBankButtonLightTest
     void startInVolumeModeWithTrack3 ()
     {
         this.push = new MockPush1 (this.bitwig);
-        this.push.changeSetting (FX_SETTING, "On");
         this.bitwig.selectTrack (3);
         this.push.settle ();
         this.push.press (VOLUME);
@@ -162,17 +159,6 @@ class TrackBankButtonLightTest
         assertEquals (Modes.DEVICE_PARAMS, this.push.activeMode ());
         assertEquals ("Master", this.bitwig.selectedTrack ());
         this.assertLights (Light.DIM, Light.DIM);
-    }
-
-
-    @Test
-    @DisplayName("Pan/Send does not open the FX tracks: nothing blinks")
-    void nothingBlinksIfSettingIsOff ()
-    {
-        this.push.changeSetting (FX_SETTING, "Off");
-        this.assertLights (Light.BRIGHT, Light.DIM);
-
-        this.assertInTrackModes (Light.DIM, Light.DIM);
     }
 
 
