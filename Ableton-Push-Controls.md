@@ -10,6 +10,7 @@
 > - [Original PDF in PushOneImprovement](https://github.com/alexanderluedeke/PushOneImprovement/blob/master/DrivenByMoss-Manual.pdf)
 > - [Source Markdown: Ableton/Ableton-Push.md](https://github.com/git-moss/DrivenByMoss-Documentation/blob/master/Ableton/Ableton-Push.md)
 > - [Manual build script](https://github.com/git-moss/DrivenByMoss-Documentation/blob/master/Build.cmd)
+> - [PushOneImprovement feature documentation](https://github.com/alexanderluedeke/PushOneImprovement/blob/integration/docs/FEATURES.md), for the PushOneImprovement notes
 
 ## Table of contents
 
