@@ -4,7 +4,7 @@
 >
 > **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently. Settings named in these notes are off by default.
 >
-> **Based on:** DrivenByMoss 26.6.5, PushOneImprovement source tree `f999851ce0`.
+> **Based on:** DrivenByMoss 26.7.0, PushOneImprovement source tree `5203dda5d2`.
 >
 > **Primary sources:**
 > - [Original PDF in PushOneImprovement](https://github.com/alexanderluedeke/PushOneImprovement/blob/master/DrivenByMoss-Manual.pdf)
@@ -287,6 +287,7 @@ These are context-specific actions that are useful to keep alongside the general
 | **Cursor Keys Track/Scene Options** | Configures what the arrow keys do, including their `Shift` combinations. |
 | **VU meters** | Enables/disables meter display; `Shift + Track` also toggles VU meters. |
 | **Track navigation** | Flat mode displays all tracks; hierarchical mode shows groups/folders and lets you enter/leave them with the track-select buttons. |
+| **Double click PLAY returns to zero** | Enables/disables moving the play cursor to the start of the song with a double-click on `Play`. |
 | **Flip arranger and clip record/automation** | Swaps the normal and `Shift` functions of Record and Automation. |
 
 ## 8. Important qualifications
