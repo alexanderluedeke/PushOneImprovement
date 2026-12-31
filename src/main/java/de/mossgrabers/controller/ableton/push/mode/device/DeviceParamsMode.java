@@ -194,12 +194,12 @@ public class DeviceParamsMode extends BaseMode<IParameter>
 
 
     /**
-     * Push 1: highlight the cursor device in Bitwig as after a click, if enabled in the settings.
+     * Push 1: highlight the cursor device in Bitwig as after a click.
      */
     public void highlightCursorDevice ()
     {
         final ICursorDevice cd = this.model.getCursorDevice ();
-        if (!this.surface.getConfiguration ().isHighlightSelectedDevice () || !cd.doesExist ())
+        if (this.surface.getConfiguration ().isPushModern () || !cd.doesExist ())
             return;
         cd.select ();
         this.highlightSelectedDevice ();
@@ -207,14 +207,14 @@ public class DeviceParamsMode extends BaseMode<IParameter>
 
 
     /**
-     * Push 1: if enabled in the settings, focus the Device Panel in Bitwig, and show it if it is
+     * Push 1: focus the Device Panel in Bitwig, and show it if it is
      * hidden, then select the device at its cursor. This highlights the selected device as after a
      * click. The track headers are focused first, since the "focus or toggle" action hides a panel
      * which already has the focus.
      */
     private void highlightSelectedDevice ()
     {
-        if (!this.surface.getConfiguration ().isHighlightSelectedDevice ())
+        if (this.surface.getConfiguration ().isPushModern ())
             return;
 
         final IApplication application = this.model.getApplication ();

@@ -362,7 +362,6 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     // Only Push 1
     private int                   velocityCurvePush1          = 1;
     private int                   padThresholdPush1           = 20;
-    private boolean               highlightSelectedDevice     = false;
 
     // Only Push 2
     private int                   displayBrightness           = 255;
@@ -541,12 +540,6 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
         // Ribbon
 
         this.activateRibbonSettings (globalSettings);
-
-        // ----------------------------------------------------------------
-        // Device selection (Push 1)
-
-        if (this.pushVersion == PushVersion.VERSION_1)
-            this.activateHighlightSelectedDeviceSetting (globalSettings);
 
         // ----------------------------------------------------------------
         // Hardware configuration
@@ -895,18 +888,6 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     public boolean isStopAutomationOnKnobRelease ()
     {
         return this.stopAutomationOnKnobRelease;
-    }
-
-
-    /**
-     * Should the selected device be clearly highlighted in Bitwig when switching to Device mode or
-     * selecting a device with a Row 1 button? Push 1 only.
-     *
-     * @return True if enabled
-     */
-    public boolean isHighlightSelectedDevice ()
-    {
-        return this.pushVersion == PushVersion.VERSION_1 && this.highlightSelectedDevice;
     }
 
 
@@ -1762,17 +1743,6 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
             this.ledBrightness = value.intValue ();
             this.notifyObservers (LED_BRIGHTNESS);
         });
-    }
-
-
-    /**
-     * Activate the setting to highlight the device selected with the Push in Bitwig (Push 1).
-     *
-     * @param settingsUI The global settings
-     */
-    private void activateHighlightSelectedDeviceSetting (final ISettingsUI settingsUI)
-    {
-        settingsUI.getEnumSetting ("Highlight the device selected with the Push", CATEGORY_WORKFLOW, ON_OFF_OPTIONS, ON_OFF_OPTIONS[0]).addValueObserver (value -> this.highlightSelectedDevice = ON_OFF_OPTIONS[1].equals (value));
     }
 
 
