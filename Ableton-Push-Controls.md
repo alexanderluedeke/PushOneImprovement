@@ -2,7 +2,7 @@
 
 > **Scope:** This document extracts and reorganises the Push 1 control information from the DrivenByMoss manual. The mappings described here are the mappings implemented by the **DrivenByMoss controller script for Bitwig Studio**. They are not a promise that the same button combinations behave identically in Ableton Live, in other control scripts, or in every firmware mode.
 >
-> **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently. Settings named in these notes are off by default.
+> **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently.
 >
 > **Based on:** DrivenByMoss 26.7.0, PushOneImprovement source tree `5203dda5d2`.
 >
@@ -92,7 +92,7 @@ Push 1 has dedicated `Volume`, `Pan & Send` and `Track` buttons, two small navig
 | `Shift + Note Repeat + Scene button` | Changes the note-repeat note length. |
 | `Select + Note Repeat` | Toggles Fill Mode. |
 | `Accent` | Enables the accent/fixed-velocity behaviour in Play and Sequencer modes. Long-press to change the fixed accent value. |
-| `Scale` | Activates or deactivates Scale mode. **PushOneImprovement:** if *Scale button switches to Track Remote parameters* is on, `Scale` opens Track Remote and stays there, and `Shift + Scale` activates or deactivates Scale mode. While the master track is selected, `Scale` then does nothing. |
+| `Scale` | Activates or deactivates Scale mode. **PushOneImprovement:** `Scale` opens Track Remote and stays there, and `Shift + Scale` activates or deactivates Scale mode. While the master track is selected, `Scale` then does nothing. |
 | `Shift + Touchstrip` | Opens the touch-strip configuration. The strip can send pitch bend, a MIDI CC, or a mixed mode. In mixed mode, upward movement sends pitch bend and downward movement sends the selected MIDI CC. |
 | `Shift + Track` | Toggles VU meters on/off. |
 | Hold `Master` | Opens a screen for toggling perspectives and panels. |
@@ -150,14 +150,14 @@ The following modes describe what the eight main encoders and button rows do. Us
 ### Crossfader
 
 - **Enter:** Press `Volume` twice.
-  - **PushOneImprovement:** if *Ignore Volume button double press* is on, press `Shift + Volume` instead. Pressing `Volume` again then stays in Volume mode.
+  - **PushOneImprovement:** press `Shift + Volume` instead. Pressing `Volume` again then stays in Volume mode.
 - **Eight encoders:** Set the crossfader assignment for the eight tracks in the current track bank.
 - Track-selection and button-row behaviour is the same as in Volume mode.
 
 ### Pan & Send
 
 - **Enter:** Press `Pan & Send` (press repeatedly to cycle modes).
-  - **PushOneImprovement:** if *Use Pan/Send button for FX Volume* is on, press `Shift + Pan & Send` instead. `Pan & Send` alone then opens Volume mode for the FX tracks and stays there; press `Volume` to return to the normal tracks.
+  - **PushOneImprovement:** press `Shift + Pan & Send` instead. `Pan & Send` alone then opens Volume mode for the FX tracks and stays there; press `Volume` to return to the normal tracks.
 - **Eight encoders:** Control pan or Sends 1–6 for the eight tracks in the current track bank. Hold `Shift` for fine adjustment.
 - **Enable/disable a send:** Hold `Shift`, also hold `Select`, then touch the encoder for the send.
 
@@ -165,7 +165,7 @@ The following modes describe what the eight main encoders and button rows do. Us
 
 - **Enter:** Press `Track`.
 - Press the mode button twice to toggle between normal tracks and effect tracks.
-  - **PushOneImprovement:** if *Use Pan/Send button for FX Volume* is on, pressing `Track` again stays in Track mode with the same tracks.
+  - **PushOneImprovement:** pressing `Track` again stays in Track mode with the same tracks.
   - **PushOneImprovement:** while the master track is selected, `Track` opens Master mode. To get to Track mode, press `Volume`, then `Track`.
 - **Eight encoders:** Control volume, pan, crossfader and Sends 1–5 for the selected track. Hold `Shift` for fine adjustment.
 
