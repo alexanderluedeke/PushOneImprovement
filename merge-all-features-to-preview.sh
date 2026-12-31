@@ -6,7 +6,8 @@
   # 3. Finds all remote branches under origin/features/.
   # 4. Merges them alphabetically (your 01.0–11.0 naming makes this convenient).
   # 5. Generate markdown docs and the feature list in README.md.
-  # 6. Prints the final message.
+  # 6. Copies the Push 1 controls reference from origin/build to docs/.
+  # 7. Prints the final message.
   # A couple of details:
   # - No stacked/* branches or unrelated branches are included.
   # - No automatic push.
@@ -139,6 +140,35 @@ generate_readme_features() {
 }
 
 # --------------------------------------------------
+# Copy the Push 1 controls reference from the build branch
+# --------------------------------------------------
+# The original is edited on the build branch. Only the pushed version is used,
+# like for the feature branches.
+copy_controls_reference() {
+
+    local source="origin/build:Ableton-Push-Controls.md"
+    local output="docs/Ableton-Push-Controls.md"
+
+    if ! git cat-file -e "$source" 2>/dev/null; then
+        printf "${BOLD_YELLOW}$source not found. Skipping.${RESET}\n"
+        return 0
+    fi
+
+    mkdir -p "$(dirname "$output")"
+    git show "$source" > "$output"
+    git add "$output"
+
+    if git diff --cached --quiet -- "$output"; then
+        echo "Controls reference unchanged."
+        return 0
+    fi
+
+    git commit --only "$output" \
+        -m "docs: copy the Push 1 controls reference from the build branch"
+    printf "${BOLD_GREEN}Copied $output.${RESET}\n"
+}
+
+# --------------------------------------------------
 # Fetch remote branches
 # --------------------------------------------------
 git fetch --prune origin
@@ -187,6 +217,7 @@ done
 # --------------------------------------------------
 generate_markdown_docs
 generate_readme_features
+copy_controls_reference
 
 # --------------------------------------------------
 # Finished

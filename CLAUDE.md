@@ -13,6 +13,8 @@
   another feature, skip it while that one isn't merged. Changes to the mock
   belong in `refactorings`.
 - Never edit `docs/FEATURES.md`: it's generated.
+- Never edit `docs/Ableton-Push-Controls.md`: the merge script copies it from
+  `Ableton-Push-Controls.md` on the `build` branch. Edit it there.
 - Put every setting that switches a feature of this fork on or off in the
   `PushOneImprovement` category (`CATEGORY_PUSH_ONE_IMPROVEMENT` in
   `PushConfiguration`), never in an original one such as *Workflow*. Name that

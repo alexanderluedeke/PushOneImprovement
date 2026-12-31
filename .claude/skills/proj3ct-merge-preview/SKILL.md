@@ -24,9 +24,13 @@ Never run them in the `../PushOneImprovement-build` worktree.
    work that isn't pushed is left out without a warning. Check:
    - every local `features/*` branch and `refactorings`: commits ahead of `origin`
      (`git rev-list --count origin/<branch>..<branch>`), with their subjects;
-   - local `features/*` branches with no `origin` counterpart.
+   - local `features/*` branches with no `origin` counterpart;
+   - the controls reference: uncommitted changes to `Ableton-Push-Controls.md` in
+     `../PushOneImprovement-build` (`git -C ../PushOneImprovement-build status --porcelain`),
+     or a difference between `build` and `origin/build`
+     (`git diff --stat origin/build build -- Ableton-Push-Controls.md`).
 5. Show the user the list of branches that will be merged, in order. If step 4
-   found unpushed commits or local-only branches, list them and ask whether to go
+   found unpushed work or local-only branches, list them and ask whether to go
    on anyway. Don't push them yourself. Otherwise continue without asking.
 
 ## 2. Run the merge script
@@ -34,7 +38,8 @@ Never run them in the `../PushOneImprovement-build` worktree.
 Run `../PushOneImprovement-build/merge-all-features-to-preview.sh` (it can take a
 minute). It resets `integration-preview` to `origin/refactorings`, merges the
 feature branches in order, and regenerates `docs/FEATURES.md` and the feature list
-in `README.md`.
+in `README.md`. It also copies `Ableton-Push-Controls.md` from `origin/build` to
+`docs/`.
 
 If a merge fails:
 
@@ -44,6 +49,18 @@ If a merge fails:
   branch, not in `integration-preview`.
 - Ask the user before cleaning up with `git merge --abort` and
   `git reset --hard origin/refactorings` on `integration-preview`.
+
+After a successful merge, check if the controls reference is up to date. The
+**Based on** line at the top of `docs/Ableton-Push-Controls.md` names a
+DrivenByMoss version and a source tree. The reference is outdated if the version
+isn't the project's own `<version>` in `pom.xml`, or if this shows changes or
+fails because the tree doesn't exist:
+
+```sh
+git diff --stat <source tree> integration-preview:src -- main/java/de/mossgrabers/controller/ableton/push main/java/de/mossgrabers/framework
+```
+
+Don't update it here, and go on with the build either way.
 
 ## 3. Build
 
@@ -79,6 +96,10 @@ restarts the controller in Bitwig, or Bitwig itself.
 - The merged branches, and the commits each one brought in since the last run if
   that is easy to tell.
 - Whether `docs/FEATURES.md` and the README feature list were regenerated.
+- Whether the controls reference is up to date. If it's outdated, say so clearly
+  and give the next steps: run `/proj3ct-update-controller-reference`, commit and
+  push `build` if the reference changed, then run `/proj3ct-merge-preview` again
+  before pushing the preview.
 - Build result and the extension's path.
 - **Automated tests:** how many passed, failed and were skipped, and why the
   skipped ones were skipped.

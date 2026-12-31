@@ -4,7 +4,7 @@
 >
 > **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently. Settings named in these notes are off by default.
 >
-> **Based on:** DrivenByMoss 26.6.5, PushOneImprovement `integration` commit `123f7a9b`. Update with `/proj3ct-update-controller-reference`.
+> **Based on:** DrivenByMoss 26.6.5, PushOneImprovement source tree `f999851ce0`.
 >
 > **Primary sources:**
 > - [Original PDF in PushOneImprovement](https://github.com/alexanderluedeke/PushOneImprovement/blob/master/DrivenByMoss-Manual.pdf)

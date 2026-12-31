@@ -57,6 +57,9 @@ Collect:
 - **Feature documentation:** `git show <tag>:docs/FEATURES.md` without its
   `# Feature Documentation` heading. Keep the `---` separators and the `###`
   feature headings.
+- **Controls reference:** whether the tag contains
+  `docs/Ableton-Push-Controls.md` (`git ls-tree <tag> docs/`). If it doesn't,
+  leave out the *Controls* section below and say so in step 4.
 
 Write the notes to a temporary file outside the repository (`mktemp`), in this
 order:
@@ -73,6 +76,11 @@ Workflow improvements for the **Ableton Push 1**, based on DrivenByMoss <version
 3. Restart Bitwig, or turn the Push controller off and on in the settings.
 
 Optional features are off by default. Turn them on with `Shift + User`.
+
+## Controls
+
+[Push 1 controls reference](https://github.com/alexanderluedeke/PushOneImprovement/blob/<tag>/docs/Ableton-Push-Controls.md):
+what each button and knob does, and where it differs from DrivenByMoss.
 
 ## Changes since <previous tag>
 
