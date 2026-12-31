@@ -11,6 +11,36 @@
 > - [Source Markdown: Ableton/Ableton-Push.md](https://github.com/git-moss/DrivenByMoss-Documentation/blob/master/Ableton/Ableton-Push.md)
 > - [Manual build script](https://github.com/git-moss/DrivenByMoss-Documentation/blob/master/Build.cmd)
 
+## Table of contents
+
+- [1. Hardware overview](#1-hardware-overview)
+- [2. Global button mappings](#2-global-button-mappings)
+  - [Transport and recording](#transport-and-recording)
+  - [Editing and clip operations](#editing-and-clip-operations)
+  - [Metronome, note repeat and performance controls](#metronome-note-repeat-and-performance-controls)
+  - [Navigation and general encoders](#navigation-and-general-encoders)
+- [3. Device, track state and setup controls](#3-device-track-state-and-setup-controls)
+  - [Navigation knobs](#navigation-knobs)
+- [4. Track and mixer modes](#4-track-and-mixer-modes)
+  - [Volume](#volume)
+  - [Crossfader](#crossfader)
+  - [Pan & Send](#pan--send)
+  - [Track](#track)
+  - [Clip](#clip)
+  - [Track details](#track-details)
+- [5. Device, Browser, Master and User modes](#5-device-browser-master-and-user-modes)
+  - [Device mode](#device-mode)
+  - [Browser mode](#browser-mode)
+  - [Master mode](#master-mode)
+  - [User mode](#user-mode)
+- [6. Session, pad and sequencer button combinations](#6-session-pad-and-sequencer-button-combinations)
+  - [Session mode](#session-mode)
+  - [Sequencer functions common to most sequencers](#sequencer-functions-common-to-most-sequencers)
+  - [Drum-specific controls](#drum-specific-controls)
+- [7. Preferences that affect controls](#7-preferences-that-affect-controls)
+- [8. Important qualifications](#8-important-qualifications)
+- [Source section map](#source-section-map)
+
 ## 1. Hardware overview
 
 Push 1 has dedicated `Volume`, `Pan & Send` and `Track` buttons, two small navigation knobs, and a ninth knob for master volume. Its second button row is used for track mute/solo/stop states.
