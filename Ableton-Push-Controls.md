@@ -1,6 +1,8 @@
-# Ableton Push 1 / 2 / 3 — Controls Reference
+# Ableton Push 1 — Controls Reference
 
-> **Scope:** This document extracts and reorganises the Push-specific control information from the DrivenByMoss manual. The mappings described here are the mappings implemented by the **DrivenByMoss controller script for Bitwig Studio**. They are not a promise that the same button combinations behave identically in Ableton Live, in other control scripts, or in every firmware mode.
+> **Scope:** This document extracts and reorganises the Push 1 control information from the DrivenByMoss manual. The mappings described here are the mappings implemented by the **DrivenByMoss controller script for Bitwig Studio**. They are not a promise that the same button combinations behave identically in Ableton Live, in other control scripts, or in every firmware mode.
+>
+> **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently. Settings named in these notes are off by default.
 >
 > **Source verification:** The PDF in `alexanderluedeke/PushOneImprovement` and the PDF in the official `git-moss/DrivenByMoss-Documentation` repository have the same Git blob SHA: `ab5ab0c453b029dbd86ea51ee23671ea2f8ccdea`. The documentation repository's `Build.cmd` generates that PDF from Markdown and explicitly includes `Ableton/Ableton-Push.md`.
 >
@@ -9,17 +11,11 @@
 > - [Source Markdown: Ableton/Ableton-Push.md](https://github.com/git-moss/DrivenByMoss-Documentation/blob/master/Ableton/Ableton-Push.md)
 > - [Manual build script](https://github.com/git-moss/DrivenByMoss-Documentation/blob/master/Build.cmd)
 
-## 1. Model overview
+## 1. Hardware overview
 
-| Model | Main physical differences relevant to controls |
-|---|---|
-| **Push 1** | Has dedicated `Volume`, `Pan & Send` and `Track` buttons, two small navigation knobs, and a ninth knob for master volume. Its second button row is used for track mute/solo/stop states. |
-| **Push 2** | Does not have the dedicated `Volume` and `Pan & Send` buttons. Use the corresponding mode selectors/controls above the display after pressing `Mix`. It retains two small navigation knobs and a ninth knob for master volume. |
-| **Push 3** | Uses small, medium and large encoders instead of Push 1/2's two small encoders plus knob 9. It adds hardware-specific buttons such as `File`, `Save`, `Help`, `Capture MIDI` and `Show Clip Grid`. |
+Push 1 has dedicated `Volume`, `Pan & Send` and `Track` buttons, two small navigation knobs, and a ninth knob for master volume. Its second button row is used for track mute/solo/stop states.
 
-The common mappings below apply across the supported Push models unless a model-specific note says otherwise.
-
-## 2. Shared / global button mappings
+## 2. Global button mappings
 
 ### Transport and recording
 
@@ -65,7 +61,7 @@ The common mappings below apply across the supported Push models unless a model-
 | `Shift + Note Repeat + Scene button` | Changes the note-repeat note length. |
 | `Select + Note Repeat` | Toggles Fill Mode. |
 | `Accent` | Enables the accent/fixed-velocity behaviour in Play and Sequencer modes. Long-press to change the fixed accent value. |
-| `Scale` | Activates or deactivates Scale mode. |
+| `Scale` | Activates or deactivates Scale mode. **PushOneImprovement:** if *Scale button switches to Track Remote parameters* is on, `Scale` opens Track Remote and stays there, and `Shift + Scale` activates or deactivates Scale mode. While the master track is selected, `Scale` then does nothing. |
 | `Shift + Touchstrip` | Opens the touch-strip configuration. The strip can send pitch bend, a MIDI CC, or a mixed mode. In mixed mode, upward movement sends pitch bend and downward movement sends the selected MIDI CC. |
 | `Shift + Track` | Toggles VU meters on/off. |
 | Hold `Master` | Opens a screen for toggling perspectives and panels. |
@@ -78,11 +74,10 @@ The common mappings below apply across the supported Push models unless a model-
 |---|---|
 | `Knobs 1–8` | Value encoders. Hold `Shift` while turning an encoder for finer value changes. The parameter being controlled depends on the current mode. |
 | `Arrow keys` | Navigate track/device/layer pages and scene banks. In the browser, left/right changes browser tabs. Exact navigation actions can be configured in the preferences. |
-| Push 3 `Center` button | Starts the selected scene with its alternative launch action (Bitwig only). |
 | `Browse` | Enters preset-selection mode for the selected device. If no device is selected, opens the browser to add a device. |
 | `Add Track` | Opens the menu for inserting tracks. Favourite/preconfigured devices for this menu can be set in the preferences. |
 
-## 3. Push 1-specific controls
+## 3. Device, track state and setup controls
 
 | Control | Function |
 |---|---|
@@ -90,15 +85,15 @@ The common mappings below apply across the supported Push models unless a model-
 | `Shift + Add Effect` | Adds a device before the currently selected device. |
 | `Select + Add Effect` | Opens the device favourites menu on the Device page. |
 | `Shift + User` | Opens hardware settings such as pad sensitivity. These settings are also available in the script preferences. |
-| `Mute` | Selects the mute state for the second row of buttons. The second row then toggles mute for the corresponding tracks. |
-| `Solo` | Selects the solo state for the second row of buttons. |
+| `Mute` | Selects the mute state for the second row of buttons. The second row then toggles mute for the corresponding tracks. **PushOneImprovement:** does nothing in Track Remote and Project Remote (User mode). |
+| `Solo` | Selects the solo state for the second row of buttons. **PushOneImprovement:** does nothing in Track Remote and Project Remote (User mode). |
 | `Stop Clip` | Selects stop-clip state for the second row of buttons. In Stop mode, `Shift` with a second-row button triggers the alternative stop function (Bitwig only). |
 | `Select + Stop Clip` | Stops all playing clips. |
 | `Shift + Select + Stop Clip` | Executes the alternative stop-all-clips function (Bitwig only). |
 | `Select + Mute` | Deactivates all mutes. |
 | `Select + Solo` | Deactivates all solos. |
 
-### Push 1 navigation knobs
+### Navigation knobs
 
 | Control | Normal function | Modified function |
 |---|---|---|
@@ -106,98 +101,41 @@ The common mappings below apply across the supported Push models unless a model-
 | **Small Knob 2** | Moves the play cursor. | `Shift` = fine adjustment. `Select` = arrange loop length; add `Shift` for small adjustments. |
 | **Knob 9** | Changes Master Volume. | `Select + Knob 9` changes arranger zoom. |
 
-## 4. Push 2-specific controls
+## 4. Track and mixer modes
 
-| Control | Function |
-|---|---|
-| `Convert` | Opens the Slice to Drum Machine dialog. |
-| `Shift + Convert` | Opens the Slice to Multi-sample dialog. |
-| `Add Device` | Adds a device after the currently selected device. |
-| `Shift + Add Device` | Adds a device before the currently selected device. |
-| `Select + Add Device` | Opens the device favourites menu on the Device page. |
-| `Setup` | Opens hardware settings such as pad sensitivity. These settings are also available in the script preferences. |
-| `Layout` | Steps through Play or Sequencer layouts, depending on which type is active. |
-| `Shift + Layout` | Toggles between Play and Sequencer modes. |
-| `Mute` | Mutes the selected track. Long-press to choose mute states with the second row of buttons. `Shift + Mute` locks this mode. |
-| `Solo` | Solos the selected track. Long-press to choose solo states with the second row. `Shift + Solo` locks this mode. |
-| `Stop Clip` | Stops the selected track's clip. Long-press to choose stop states with the second row. `Shift + Stop Clip` locks this mode. A second-row button with `Shift` invokes the alternative stop action (Bitwig only). |
-| `Select + Stop Clip` | Stops all playing clips. |
-| `Shift + Select + Stop Clip` | Executes the alternative stop-all-clips function (Bitwig only). |
-| `Select + Mute` | Deactivates all mutes. |
-| `Select + Solo` | Deactivates all solos. |
-
-### Push 2 navigation knobs
-
-| Control | Normal function | Modified function |
-|---|---|---|
-| **Small Knob 1** | Changes tempo. | `Shift` = fine tempo adjustment. `Select` = arrange loop start; add `Shift` for small adjustments. |
-| **Small Knob 2** | Moves the play cursor. | `Shift` = fine adjustment. `Select` = arrange loop length; add `Shift` for small adjustments. |
-| **Knob 9** | Changes Master Volume. | `Select + Knob 9` changes arranger zoom. |
-
-**Important Push 2 difference:** Push 2 has no dedicated `Volume` or `Pan & Send` buttons. Enter these modes using `Mix` and the corresponding on-screen button above the display.
-
-## 5. Push 3-specific controls
-
-| Control | Function |
-|---|---|
-| `File` | Opens the file dialog. |
-| `Save` | Saves the project. |
-| `Help` | Shows learning resources. |
-| `Convert` | Opens the Slice to Drum Machine dialog. |
-| `Shift + Convert` | Opens the Slice to Multi-sample dialog. |
-| `Add Track/Device` | Opens the Add Track/Device menu. |
-| `Setup` | Opens hardware settings such as pad sensitivity. These settings are also available in the script preferences. |
-| `Layout` | Steps through Play or Sequencer layouts, depending on which type is active. |
-| `Shift + Layout` | Toggles between Play and Sequencer modes. |
-| `Mute` / `Solo` / `Stop Clip` | Mutes, solos or stops the selected track. Long-press each button to choose states with the second row. The corresponding `Lock + ...` combination locks that mode. |
-| `Select + Stop Clip` | Stops all playing clips. |
-| `Shift + Select + Stop Clip` | Executes the alternative stop-all-clips function (Bitwig only). |
-| `Select + Mute` / `Select + Solo` | Deactivates all mutes / all solos. |
-| `Capture MIDI` | Creates a new scene. |
-| `Shift + Capture MIDI` | Creates a new scene from the currently playing launcher clips. |
-| `Show Clip Grid` | Toggles between showing scenes/clips and the mixer in Session mode. |
-
-### Push 3 encoders
-
-| Encoder | Normal function | Press / modified function |
-|---|---|---|
-| **Small Knob** | Changes tempo. | `Shift` = fine tempo adjustment. Press the knob to toggle between tempo and shuffle amount. `Select` changes arrange loop start; add `Shift` for small adjustments. |
-| **Medium Knob** | Changes Master/Cue Volume. | Press to toggle between Master Volume and Cue Mix Volume. `Select + Medium Knob` changes arranger zoom. |
-| **Large Knob** | Moves the play cursor. | `Shift` = fine adjustment. `Select` changes arrange loop length; add `Shift` for small adjustments. Press to start/stop playback. Turning it moves the play cursor among the start of the song, start of loop, end of loop and end of project. |
-
-## 6. Track and mixer modes
-
-The following modes describe what the eight main encoders and button rows do. On Push 1, use the dedicated mode buttons. On Push 2/3, use `Mix` and the relevant buttons above the display.
+The following modes describe what the eight main encoders and button rows do. Use the dedicated mode buttons to enter them.
 
 ### Volume
 
-- **Enter:** Push 1: press `Volume`. Push 2/3: press `Mix`, then `Volume` above the display.
+- **Enter:** Press `Volume`.
 - **Eight encoders:** Set the volume of the eight tracks in the current track bank. Hold `Shift` for fine adjustment.
 - **First button row:** Selects tracks. With hierarchical track navigation enabled, press the selected group track again to enter the group. Long-press a track button to leave a group.
 - **Record + first-row button:** Arms the corresponding track for recording.
 - **Delete + first-row button:** Deletes the corresponding track.
 - **Select + first-row button:** Selects multiple tracks (Reaper only).
-- **Second button row on Push 1:** Toggles mute, solo or stop-clip state, depending on whether `Mute`, `Solo` or `Stop Clip` is selected.
+- **Second button row:** Toggles mute, solo or stop-clip state, depending on whether `Mute`, `Solo` or `Stop Clip` is selected.
 - **Navigation:** Left/right changes track bank. `Shift + Left/Right` moves the selected track.
 
 ### Crossfader
 
-- **Enter:** Push 1: press `Volume` twice. Push 2/3: press `Mix`, then `Crossfader` above the display.
+- **Enter:** Press `Volume` twice.
+  - **PushOneImprovement:** if *Ignore Volume button double press* is on, press `Shift + Volume` instead. Pressing `Volume` again then stays in Volume mode.
 - **Eight encoders:** Set the crossfader assignment for the eight tracks in the current track bank.
 - Track-selection and button-row behaviour is the same as in Volume mode.
 
 ### Pan & Send
 
-- **Enter:** Push 1: press `Pan & Send` (press repeatedly to cycle modes). Push 2/3: press `Mix`, then `Send X` above the display.
+- **Enter:** Press `Pan & Send` (press repeatedly to cycle modes).
+  - **PushOneImprovement:** if *Use Pan/Send button for FX Volume* is on, press `Shift + Pan & Send` instead. `Pan & Send` alone then opens Volume mode for the FX tracks and stays there; press `Volume` to return to the normal tracks.
 - **Eight encoders:** Control pan or Sends 1–6 for the eight tracks in the current track bank. Hold `Shift` for fine adjustment.
 - **Enable/disable a send:** Hold `Shift`, also hold `Select`, then touch the encoder for the send.
-- **Send pages on Push 2/3:** The fourth button above the display moves to the next send page. Combine with `Shift` to move backwards.
-- **Fourth send mode:** On Push 2/3, hold `Shift` to access the fourth Send mode.
 
 ### Track
 
-- **Enter:** Push 1: press `Track`. Push 2/3: press `Mix`.
+- **Enter:** Press `Track`.
 - Press the mode button twice to toggle between normal tracks and effect tracks.
+  - **PushOneImprovement:** if *Use Pan/Send button for FX Volume* is on, pressing `Track` again stays in Track mode with the same tracks.
+  - **PushOneImprovement:** while the master track is selected, `Track` opens Master mode. To get to Track mode, press `Volume`, then `Track`.
 - **Eight encoders:** Control volume, pan, crossfader and Sends 1–5 for the selected track. Hold `Shift` for fine adjustment.
 
 ### Clip
@@ -213,7 +151,7 @@ Press `Clip` to edit clip properties, including:
 
 In track modes, press and release `Select` to open Track Details. This view can edit track states such as enable, solo, mute, record arm and monitor, and can change the track colour. If a layer is selected, a similar view edits the layer. The note insert/edit MIDI channel can also be selected here. With `Shift` held, selecting an already selected group track toggles its expanded/collapsed state.
 
-## 7. Device, Browser, Master and User modes
+## 5. Device, Browser, Master and User modes
 
 ### Device mode
 
@@ -222,7 +160,7 @@ In track modes, press and release `Select` to open Track Details. This view can 
 - **Eight encoders:** Control the selected device's eight parameters. Hold `Shift` for fine adjustment. Hold `Delete` and touch an encoder to reset its parameter.
 - **Left/right buttons:** Select the previous/next device or parameter bank.
 - **Left/right arrows:** Select the previous/next device or parameter page. `Shift + Left/Right` moves the selected device.
-- **Push 2/3 second row (buttons above the display):**
+- **Second button row:**
   1. Enable/disable the device.
   2. Show/hide the plug-in Remote Controls section.
   3. Toggle extended/small device view.
@@ -234,11 +172,11 @@ In track modes, press and release `Select` to open Track Details. This view can 
 - Select a group, layer or device with its first-row button. Long-press a first-row button to move up the hierarchy.
 - `Mute + Device` toggles the selected device's enabled state.
 - Press `Browse` to select another device patch. Hold `Shift` in Preset mode to scroll quickly.
-- **Push 1 layer modes:** Use `Select + Volume`, `Select + Pan` or `Select + Track` to activate layer modes. Press `Pan` repeatedly for the Send modes.
+- **Layer modes:** Use `Select + Volume`, `Select + Pan` or `Select + Track` to activate layer modes. Keep `Select` held and press `Pan` repeatedly for the Send modes.
 
 ### Browser mode
 
-- **Enter:** Press `Browse` (Push 3 labels this control `Hot Swap`).
+- **Enter:** Press `Browse`.
 - **Encoders 1–7:** Change browser filters.
 - **Encoder 8:** Changes the selected patch/result.
 - **Tempo encoder:** Changes the value of the last selected browser column.
@@ -248,8 +186,6 @@ In track modes, press and release `Select` to open Track Details. This view can 
 - Left/right arrows switch browser tabs.
 - `Delete + touch encoder` resets that filter to its default.
 - Press `Browse` again to confirm. Use `Shift + Browse` to cancel.
-- **Push 3 Large Knob:** Selects the previous/next item in the selected result/filter column. Pressing it performs the Browse action. Turning it left/right changes the selected filter/result column.
-- **Push 3 Center Arrow button:** Toggles whether a device is inserted before or after the currently selected device.
 
 ### Master mode
 
@@ -266,8 +202,9 @@ In track modes, press and release `Select` to open Track Details. This view can 
 - Left/right buttons select the previous/next parameter page.
 - First button row selects the parameter page.
 - First two buttons in the second row toggle between Project and selected Track parameters.
+  - **PushOneImprovement:** while the master track is selected, the second button (Track parameters) does nothing, because the master track has no track remotes.
 
-## 8. Session, pad and sequencer button combinations
+## 6. Session, pad and sequencer button combinations
 
 These are context-specific actions that are useful to keep alongside the general button reference.
 
@@ -280,17 +217,15 @@ These are context-specific actions that are useful to keep alongside the general
 - `Select + Pad` selects a clip or scene without launching it.
 - `Shift + Select` opens the bird's-eye view; each pad represents an 8×8 block of clips.
 - Up/down arrows scroll scenes. Hold `Shift` to scroll in blocks of eight.
-- In locked Stop mode, `Shift +` a first-row button returns that track to the arrangement.
+- In Stop mode (press `Stop Clip`), `Shift +` a first-row button returns that track to the arrangement.
 - Press `Fixed Length` to choose the length for new clips.
 - Press `Clip` to show the current clip in the editor.
 - The ribbon controls the crossfader. Hold `Shift` and touch the ribbon to centre the crossfader.
 - `Delete + Pad` deletes a clip. `Delete + Scene pad` deletes a scene.
-- On Push 2/3, `Layout` steps through Session layouts/views.
-- **Push 3 Large Knob:** In clip/scene mode, turn to select the previous/next clip or scene; press to launch it; turn left/right to switch tracks or select the previous/next scene.
 
 ### Sequencer functions common to most sequencers
 
-- Page left/right moves through the clip. On Push 1, use the Device In/Out buttons for this navigation.
+- Page left/right moves through the clip. Use the Device In/Out buttons for this navigation.
 - Press a pad to enter or delete a note; the pad's velocity is set as well.
 - To extend a note, hold its pad briefly and press the pad to its right.
 - Hold `Duplicate`, select a source note and then press destination pad(s) to copy the note with its settings.
@@ -309,7 +244,7 @@ These are context-specific actions that are useful to keep alongside the general
 - `Browse + Drum Pad` opens the browser in Drum and Drum 64 views.
 - The Push documentation also describes additional Drum 4, Drum 8, Drum 64 and XoX sequencer layouts; their pad-grid behaviour depends on the selected sequencer mode.
 
-## 9. Preferences that affect controls
+## 7. Preferences that affect controls
 
 | Preference | Effect |
 |---|---|
@@ -324,13 +259,10 @@ These are context-specific actions that are useful to keep alongside the general
 | **Track navigation** | Flat mode displays all tracks; hierarchical mode shows groups/folders and lets you enter/leave them with the track-select buttons. |
 | **Flip arranger and clip record/automation** | Swaps the normal and `Shift` functions of Record and Automation. |
 
-## 10. Important qualifications
+## 8. Important qualifications
 
 - Several combinations are explicitly marked **Bitwig only** in the source manual. They should not be assumed to work in another DAW.
-- Push 1, Push 2 and Push 3 do not have identical physical controls. Use the model-specific sections above rather than assuming that a button or encoder exists on every model.
-- Push 2/3 use on-screen buttons above the display for functions that Push 1 exposes through dedicated buttons, especially in the mixer modes.
 - The manual describes a DrivenByMoss control surface script. A control's behaviour can depend on the active mode, selected track/device, Bitwig preferences and project settings.
-- For Push 3 hardware-specific differences beyond the DrivenByMoss mapping, the source chapter points to the [Push 3 protocol documentation](https://github.com/danielknng/push3-protocol-docs).
 
 ---
 
@@ -340,8 +272,8 @@ Use these headings in the [original source chapter](https://github.com/git-moss/
 
 | This reference | Source chapter section |
 |---|---|
-| Shared/global button mappings | `Global Features` |
-| Model-specific controls | `Push 1 specifics`, `Push 2 specifics`, `Push 3 specifics` |
+| Global button mappings | `Global Features` |
+| Device, track state and setup controls | `Push 1 specifics` |
 | Mixer and track modes | `Edit Modes` |
 | Device, Browser, Master and User | `Edit Modes` |
 | Session and pad gestures | `Session Mode` |
