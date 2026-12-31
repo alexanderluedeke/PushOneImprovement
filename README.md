@@ -15,7 +15,8 @@ by Jürgen Moßgraber. If you don't need the changes below, use the
 Optional features are off by default. Turn them on with `Shift + User`.
 
 See the [feature documentation](https://github.com/alexanderluedeke/PushOneImprovement/blob/integration/docs/FEATURES.md)
-for details.
+for details, and the [Push 1 controls reference](https://github.com/alexanderluedeke/PushOneImprovement/blob/integration/docs/Ableton-Push-Controls.md)
+for what each button and knob does.
 
 ## Build and install
 
