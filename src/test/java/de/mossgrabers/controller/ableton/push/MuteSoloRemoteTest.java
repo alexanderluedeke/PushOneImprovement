@@ -30,8 +30,6 @@ class MuteSoloRemoteTest
     private static final ButtonID TRACK_REMOTE   = ButtonID.SCALES;
     private static final ButtonID PROJECT_REMOTE = ButtonID.SETUP;
 
-    private static final String   SCALE_SETTING  = "Scale button switches to Track Remote parameters";
-
     private final MockBitwig bitwig = new MockBitwig (5, 3);
     private MockPush1        push;
 
@@ -40,7 +38,6 @@ class MuteSoloRemoteTest
     void startInVolumeModeWithTrack3 ()
     {
         this.push = new MockPush1 (this.bitwig);
-        this.push.changeSetting (SCALE_SETTING, "On");
         this.bitwig.selectTrack (3);
         this.push.settle ();
         this.push.press (VOLUME);
