@@ -4,7 +4,7 @@
 >
 > **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently. Settings named in these notes are off by default.
 >
-> **Source verification:** The PDF in `alexanderluedeke/PushOneImprovement` and the PDF in the official `git-moss/DrivenByMoss-Documentation` repository have the same Git blob SHA: `ab5ab0c453b029dbd86ea51ee23671ea2f8ccdea`. The documentation repository's `Build.cmd` generates that PDF from Markdown and explicitly includes `Ableton/Ableton-Push.md`.
+> **Based on:** DrivenByMoss 26.6.5, PushOneImprovement `integration` commit `123f7a9b`. Update with `/proj3ct-update-controller-reference`.
 >
 > **Primary sources:**
 > - [Original PDF in PushOneImprovement](https://github.com/alexanderluedeke/PushOneImprovement/blob/master/DrivenByMoss-Manual.pdf)
