@@ -169,10 +169,13 @@ class MasterTrackModesTest
 
 
     @Test
-    @DisplayName("Master, Pan/Send: restores the previously selected track")
+    @DisplayName("Master, Shift + Pan/Send: restores the previously selected track")
     void panSendRestoresTrack ()
     {
-        this.push.press (MASTER, PAN_SEND);
+        this.push.press (MASTER);
+        this.push.hold (ButtonID.SHIFT);
+        this.push.press (PAN_SEND);
+        this.push.release (ButtonID.SHIFT);
 
         this.assertState (Modes.PAN, "Track 3");
     }
@@ -218,7 +221,7 @@ class MasterTrackModesTest
     @DisplayName("FX 2, Master, Pan/Send for FX tracks: restores the previously selected FX track")
     void panSendRestoresFxTrack ()
     {
-        this.usePanSendForFxTracks ();
+        this.needsPanSendForFxTracks ();
         this.push.press (PAN_SEND);
         this.bitwig.selectFxTrack (2);
         this.push.settle ();
@@ -234,7 +237,7 @@ class MasterTrackModesTest
     @DisplayName("Master, Pan/Send for FX tracks, Volume: restores the previously selected track")
     void volumeRestoresTrackAfterFxTracks ()
     {
-        this.usePanSendForFxTracks ();
+        this.needsPanSendForFxTracks ();
 
         this.push.press (MASTER, PAN_SEND, VOLUME);
 
@@ -243,18 +246,15 @@ class MasterTrackModesTest
 
 
     /**
-     * Turn on the setting of feature 03.1. Skips the test if that feature is not merged.
+     * Pan/Send opens the FX tracks only with feature 03.1. Skips the test if that feature is not
+     * merged.
      */
-    private void usePanSendForFxTracks ()
+    private void needsPanSendForFxTracks ()
     {
-        try
-        {
-            this.push.changeSetting ("Use Pan/Send button for FX Volume", "On");
-        }
-        catch (final IllegalArgumentException ex)
-        {
-            Assumptions.abort ("Needs feature 03.1");
-        }
+        this.push.press (PAN_SEND);
+        Assumptions.assumeTrue (Modes.VOLUME == this.push.activeMode (), "Needs feature 03.1");
+        this.push.press (VOLUME);
+        this.assertState (Modes.VOLUME, "Track 3");
     }
 
 
