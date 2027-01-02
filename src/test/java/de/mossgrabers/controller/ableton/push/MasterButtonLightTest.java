@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.mossgrabers.controller.ableton.push.MockPush1.Light;
 import de.mossgrabers.framework.controller.ButtonID;
+import de.mossgrabers.framework.controller.ContinuousID;
 import de.mossgrabers.framework.mode.Modes;
 
 import org.junit.jupiter.api.AfterEach;
@@ -26,6 +27,8 @@ class MasterButtonLightTest
     private static final ButtonID DEVICE         = ButtonID.DEVICE;
     private static final ButtonID VOLUME         = ButtonID.VOLUME;
     private static final ButtonID PROJECT_REMOTE = ButtonID.SETUP;
+
+    private static final ContinuousID KNOB_9 = ContinuousID.MASTER_KNOB;
 
     private final MockBitwig bitwig = new MockBitwig (5, 3);
     private MockPush1        push;
@@ -93,6 +96,61 @@ class MasterButtonLightTest
 
 
     @Test
+    @DisplayName("Master track selected in Bitwig: blinks slowly")
+    void blinksAfterSelectionInBitwig ()
+    {
+        this.bitwig.selectMasterTrack ();
+        this.push.settle ();
+
+        assertEquals (Light.BRIGHT_BLINKING_SLOWLY, this.push.light (MASTER));
+    }
+
+
+    @Test
+    @DisplayName("Master, Device, Master: back in Master mode, still blinks slowly")
+    void blinkingButtonReturnsToMasterMode ()
+    {
+        this.push.press (MASTER, DEVICE);
+        assertEquals (Modes.DEVICE_PARAMS, this.push.activeMode ());
+
+        this.push.press (MASTER);
+
+        assertEquals (Modes.MASTER, this.push.activeMode ());
+        assertEquals ("Master", this.bitwig.selectedTrack ());
+        assertEquals (Light.BRIGHT_BLINKING_SLOWLY, this.push.light (MASTER));
+    }
+
+
+    @Test
+    @DisplayName("Turn Knob 9 with Track 3 selected: blinks slowly until the knob is released")
+    void blinksWhileKnob9IsTurned ()
+    {
+        this.push.touchKnob (KNOB_9);
+        assertEquals (Light.DIM, this.push.light (MASTER));
+
+        this.push.turnKnob (KNOB_9);
+        assertEquals (Light.BRIGHT_BLINKING_SLOWLY, this.push.light (MASTER));
+
+        this.push.releaseKnob (KNOB_9);
+        assertEquals (Light.DIM, this.push.light (MASTER));
+    }
+
+
+    @Test
+    @DisplayName("Turn and release Knob 9 with the master track selected: still blinks slowly")
+    void stillBlinksAfterKnob9IsReleased ()
+    {
+        this.push.press (MASTER, DEVICE);
+
+        this.push.touchKnob (KNOB_9);
+        this.push.turnKnob (KNOB_9);
+        this.push.releaseKnob (KNOB_9);
+
+        assertEquals (Light.BRIGHT_BLINKING_SLOWLY, this.push.light (MASTER));
+    }
+
+
+    @Test
     @DisplayName("Master, Track 2 selected in Bitwig: dim again")
     void isDimAfterSelectingAnotherTrack ()
     {
@@ -115,5 +173,18 @@ class MasterButtonLightTest
         this.push.release (MASTER);
         assertEquals (Modes.VOLUME, this.push.activeMode ());
         assertEquals (Light.DIM, this.push.light (MASTER));
+    }
+
+
+    @Test
+    @DisplayName("Hold Master with the master track selected: still blinks slowly in Frame mode")
+    void blinksInFrameModeWithMasterTrack ()
+    {
+        this.push.press (MASTER, DEVICE);
+
+        this.push.hold (MASTER);
+
+        assertEquals (Modes.FRAME, this.push.activeMode ());
+        assertEquals (Light.BRIGHT_BLINKING_SLOWLY, this.push.light (MASTER));
     }
 }
