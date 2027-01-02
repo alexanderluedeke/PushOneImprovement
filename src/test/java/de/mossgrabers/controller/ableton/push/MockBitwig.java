@@ -41,7 +41,7 @@ import java.util.Optional;
 /**
  * A mock of Bitwig with some tracks, FX tracks and the master track. It is a simplified, working
  * Bitwig, which remembers the selected track. It is not a mock created with a library like Mockito.
- *
+ * <p>
  * As in Bitwig, a selection is not reported immediately but a moment later. Time is simulated, tests
  * do not have to wait.
  */
@@ -104,6 +104,29 @@ class MockBitwig
     void selectMasterTrack ()
     {
         this.master.select ();
+    }
+
+
+    /**
+     * Set the volume of the master track.
+     *
+     * @param volume The text which Bitwig shows, e.g. "-14.4 dB"
+     */
+    void setMasterVolume (final String volume)
+    {
+        this.master.volume = volume;
+    }
+
+
+    /**
+     * Was the volume of the master track changed with the Push? The mock does not calculate the new
+     * volume, use setMasterVolume for that.
+     *
+     * @return True if it was changed
+     */
+    boolean wasMasterVolumeChanged ()
+    {
+        return this.master.wasVolumeChanged;
     }
 
 
@@ -190,6 +213,8 @@ class MockBitwig
         private final int                          index;
         private final int                          position;
         private final List<IItemSelectionObserver> observers = new ArrayList<> ();
+        private String                             volume           = "";
+        private boolean                            wasVolumeChanged = false;
 
 
         MockTrack (final String name, final ChannelType type, final int index, final int position)
@@ -234,6 +259,24 @@ class MockBitwig
         public int getPosition ()
         {
             return this.position;
+        }
+
+
+        public String getVolumeStr ()
+        {
+            return this.volume;
+        }
+
+
+        public String getVolumeStr (final int limit)
+        {
+            return this.volume.substring (0, Math.min (limit, this.volume.length ()));
+        }
+
+
+        public void changeVolume (final int control)
+        {
+            this.wasVolumeChanged = true;
         }
 
 
