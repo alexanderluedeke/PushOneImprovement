@@ -614,14 +614,14 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
             final ButtonID row2ButtonID = ButtonID.get (ButtonID.ROW2_1, i);
             this.addButton (row2ButtonID, "Row 2: " + (i + 1), new ButtonRowModeCommand<> (1, i, this.model, surface), PushControlSurface.PUSH_BUTTON_ROW2_1 + i, () -> this.getModeColor (row2ButtonID));
             final ButtonID sceneButtonID = ButtonID.get (ButtonID.SCENE1, i);
-            this.addButton (sceneButtonID, "Scene " + (i + 1), new ViewButtonCommand<> (sceneButtonID, surface), PushControlSurface.PUSH_BUTTON_SCENE1 + 7 - i, () -> this.getButtonColorFromActiveView (sceneButtonID));
+            this.addButton (sceneButtonID, "Scene " + (i + 1), new ViewButtonCommand<> (sceneButtonID, surface), PushControlSurface.PUSH_BUTTON_SCENE1 + 7 - i, () -> this.getSceneButtonColor (sceneButtonID));
         }
 
         this.addButton (ButtonID.SHIFT, "Shift", new ShiftCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SHIFT);
         this.addButton (ButtonID.SELECT, "Select", new SelectCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_SELECT);
         this.addButton (ButtonID.TAP_TEMPO, "Tap Tempo", new TapTempoCommand<> (this.model, surface), PushControlSurface.PUSH_BUTTON_TAP);
         this.addButton (ButtonID.METRONOME, "Metronome", new PushMetronomeCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_METRONOME, t::isMetronomeOn);
-        this.addButton (ButtonID.MASTERTRACK, "Mastertrack", new MastertrackCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_MASTER, () -> Modes.isMasterMode (modeManager.getActiveID ()), PushColorManager.PUSH_BUTTON_STATE_MASTER_ON, PushColorManager.PUSH_BUTTON_STATE_MASTER_HI);
+        this.addButton (ButtonID.MASTERTRACK, "Mastertrack", new MastertrackCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_MASTER, this::getMasterButtonColor);
         this.addButton (ButtonID.PAGE_LEFT, "Page Left", new PageLeftCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_DEVICE_LEFT, () -> {
 
             if (viewManager.isActive (Views.SESSION))
@@ -745,7 +745,13 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
         this.masterVolumeCommand = new PushMasterVolumeCommand (this.model, surface);
         final IHwRelativeKnob knobMaster = this.addRelativeKnob (ContinuousID.MASTER_KNOB, "Master", this.masterVolumeCommand, PushControlSurface.PUSH_KNOB9);
-        knobMaster.bindTouch (new MastertrackTouchCommand (this.model, surface), input, BindType.NOTE, 0, PushControlSurface.PUSH_KNOB9_TOUCH);
+        knobMaster.bindTouch (
+            new MastertrackTouchCommand (this.model, surface, this.pushVersion != PushVersion.VERSION_1),
+            input,
+            BindType.NOTE,
+            0,
+            PushControlSurface.PUSH_KNOB9_TOUCH
+        );
 
         this.tempoShuffleCommand = new RasteredKnobCommand (this.model, surface);
         final IHwRelativeKnob knobTempo = this.addRelativeKnob (ContinuousID.TEMPO, "Tempo", this.tempoShuffleCommand, PushControlSurface.PUSH_SMALL_KNOB1);
@@ -1165,5 +1171,42 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         }
         final ITrack selTrack = modeManager.isActive (Modes.MASTER) ? this.model.getMasterTrack () : this.model.getCursorTrack ();
         return selTrack.isSolo ();
+    }
+
+
+    /**
+     * Get the color of a scene button. On Push 1, while the master volume is changed with Knob 9,
+     * the 8 scene buttons show the volume as a yellow meter instead of the view's colors.
+     *
+     * @param sceneButtonID The scene button
+     * @return The color index
+     */
+    private int getSceneButtonColor (final ButtonID sceneButtonID)
+    {
+        if (this.pushVersion == PushVersion.VERSION_1 && this.getSurface ().getTextDisplay () instanceof final Push1Display push1Display)
+        {
+            final int meterColor = push1Display.getVolumeMeterColor (sceneButtonID.ordinal () - ButtonID.SCENE1.ordinal ());
+            if (meterColor >= 0)
+                return meterColor;
+        }
+        return this.getButtonColorFromActiveView (sceneButtonID);
+    }
+
+
+    /**
+     * Get the color of the Master button. It is lit in Master mode and dim otherwise. On Push 1,
+     * while the scene buttons show the master volume meter, it blinks slowly.
+     *
+     * @return The color index
+     */
+    private int getMasterButtonColor ()
+    {
+        final int hiColor = this.colorManager.getColorIndex (PushColorManager.PUSH_BUTTON_STATE_MASTER_HI);
+        // Push 1 encodes slow blinking in the value itself: lit (4) + 1
+        if (this.pushVersion == PushVersion.VERSION_1 && this.getSurface ().getTextDisplay () instanceof final Push1Display push1Display && push1Display.isVolumeIndicatorActive ())
+            return hiColor + 1;
+        if (Modes.isMasterMode (this.getSurface ().getModeManager ().getActiveID ()))
+            return hiColor;
+        return this.colorManager.getColorIndex (PushColorManager.PUSH_BUTTON_STATE_MASTER_ON);
     }
 }
