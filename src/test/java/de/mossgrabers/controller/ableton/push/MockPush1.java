@@ -1,0 +1,479 @@
+package de.mossgrabers.controller.ableton.push;
+
+import de.mossgrabers.controller.ableton.push.MockBitwig.MockModel;
+import de.mossgrabers.framework.command.core.TriggerCommand;
+import de.mossgrabers.framework.configuration.IValueSetting;
+import de.mossgrabers.framework.configuration.ISettingsUI;
+import de.mossgrabers.framework.controller.ButtonID;
+import de.mossgrabers.framework.controller.ISetupFactory;
+import de.mossgrabers.framework.controller.OutputID;
+import de.mossgrabers.framework.controller.color.ColorEx;
+import de.mossgrabers.framework.controller.color.ColorManager;
+import de.mossgrabers.framework.controller.hardware.AbstractHwButton;
+import de.mossgrabers.framework.controller.hardware.BindType;
+import de.mossgrabers.framework.controller.hardware.IHwButton;
+import de.mossgrabers.framework.controller.hardware.IHwLight;
+import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
+import de.mossgrabers.framework.controller.valuechanger.IValueChanger;
+import de.mossgrabers.framework.configuration.Configuration;
+import de.mossgrabers.framework.daw.IHost;
+import de.mossgrabers.framework.daw.IModel;
+import de.mossgrabers.framework.daw.ModelSetup;
+import de.mossgrabers.framework.daw.data.IDeviceMetadata;
+import de.mossgrabers.framework.daw.midi.IMidiAccess;
+import de.mossgrabers.framework.daw.midi.IMidiInput;
+import de.mossgrabers.framework.daw.midi.IMidiOutput;
+import de.mossgrabers.framework.mode.Modes;
+import de.mossgrabers.framework.observer.IValueObserver;
+import de.mossgrabers.framework.scale.Scales;
+import de.mossgrabers.framework.utils.ButtonEvent;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
+import java.util.function.IntSupplier;
+
+
+/**
+ * A mock Push 1 which is connected to a mock Bitwig. Buttons can be pressed and the lights of
+ * the function buttons can be read. Everything in between is the real controller code.
+ */
+class MockPush1
+{
+    /** The states of a function button light, as named in CLAUDE.md. */
+    enum Light
+    {
+        OFF,
+        DIM,
+        DIM_BLINKING_SLOWLY,
+        DIM_BLINKING_FAST,
+        BRIGHT,
+        BRIGHT_BLINKING_SLOWLY,
+        BRIGHT_BLINKING_FAST
+    }
+
+
+    private final MockBitwig                         bitwig;
+    private final Map<String, Object>                savedSettings;
+    private final Map<String, MockSetting>           settings        = new HashMap<> ();
+    private final Map<Integer, Integer>              receivedCCs     = new HashMap<> ();
+    private final List<MockLight>                    lights          = new ArrayList<> ();
+    private boolean                                  isCreatingButton = false;
+    private final IHost                              host            = DefaultMock.of (IHost.class, new MockHost ());
+    private final PushControllerSetup                setup;
+
+
+    /**
+     * Constructor. Starts the controller.
+     *
+     * @param bitwig The mock Bitwig
+     */
+    MockPush1 (final MockBitwig bitwig)
+    {
+        this (bitwig, Map.of ());
+    }
+
+
+    /**
+     * Constructor. Starts the controller with settings which were changed before the start.
+     *
+     * @param bitwig The mock Bitwig
+     * @param savedSettings The labels and values of the changed settings
+     */
+    MockPush1 (final MockBitwig bitwig, final Map<String, Object> savedSettings)
+    {
+        this.bitwig = bitwig;
+        this.savedSettings = savedSettings;
+
+        final ISettingsUI settingsUI = this.createSettings ();
+        this.setup = new PushControllerSetup (this.host, DefaultMock.of (ISetupFactory.class, new MockFactory ()), settingsUI, settingsUI, PushVersion.VERSION_1);
+        this.setup.init ();
+        this.settle ();
+        this.setup.startup ();
+        this.settle ();
+    }
+
+
+    /**
+     * Press and release buttons, one after the other.
+     *
+     * @param buttonIDs The buttons
+     */
+    void press (final ButtonID... buttonIDs)
+    {
+        for (final ButtonID buttonID: buttonIDs)
+        {
+            final IHwButton button = this.setup.getSurface ().getButton (buttonID);
+            button.trigger (ButtonEvent.DOWN);
+            this.bitwig.advance (100);
+            button.trigger (ButtonEvent.UP);
+            this.settle ();
+        }
+    }
+
+
+    /**
+     * Press a button long and keep it pressed.
+     *
+     * @param buttonID The button
+     */
+    void hold (final ButtonID buttonID)
+    {
+        final IHwButton button = this.setup.getSurface ().getButton (buttonID);
+        button.trigger (ButtonEvent.DOWN);
+        this.settle ();
+        button.trigger (ButtonEvent.LONG);
+        this.settle ();
+    }
+
+
+    void release (final ButtonID buttonID)
+    {
+        this.setup.getSurface ().getButton (buttonID).trigger (ButtonEvent.UP);
+        this.settle ();
+    }
+
+
+    /**
+     * Change a setting as in the controller settings of Bitwig.
+     *
+     * @param label The label of the setting
+     * @param value The new value
+     */
+    void changeSetting (final String label, final Object value)
+    {
+        final MockSetting setting = this.settings.get (label);
+        if (setting == null)
+            throw new IllegalArgumentException ("Unknown setting: " + label);
+        setting.set (value);
+        this.settle ();
+    }
+
+
+    /**
+     * Get the light of a function button, as the Push 1 received it via MIDI.
+     *
+     * @param buttonID The button
+     * @return The state of the light
+     */
+    Light light (final ButtonID buttonID)
+    {
+        return Light.values ()[this.lightValue (buttonID)];
+    }
+
+
+    /**
+     * Is the light of a button off? Works as well for the Row 1 and Row 2 buttons.
+     *
+     * @param buttonID The button
+     * @return True if it is off
+     */
+    boolean isOff (final ButtonID buttonID)
+    {
+        return this.lightValue (buttonID) == 0;
+    }
+
+
+    /**
+     * Get the light of a button as it was sent via MIDI. For the Row 1 and Row 2 buttons this is a
+     * color of the PushColorManager.
+     *
+     * @param buttonID The button
+     * @return The value
+     */
+    int lightValue (final ButtonID buttonID)
+    {
+        final MockButton button = (MockButton) this.setup.getSurface ().getButton (buttonID);
+        final Integer value = this.receivedCCs.get (Integer.valueOf (button.control));
+        if (value == null)
+            throw new IllegalStateException ("No light was sent for " + buttonID);
+        return value.intValue ();
+    }
+
+
+    Modes activeMode ()
+    {
+        return this.setup.getSurface ().getModeManager ().getActiveID ();
+    }
+
+
+    /**
+     * Give the controller and Bitwig some time to react. Bitwig calls flush regularly.
+     */
+    void settle ()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            this.bitwig.advance (30);
+            this.setup.flush ();
+            this.lights.forEach (MockLight::update);
+        }
+    }
+
+
+    @SuppressWarnings("unchecked")
+    private ISettingsUI createSettings ()
+    {
+        return (ISettingsUI) Proxy.newProxyInstance (this.getClass ().getClassLoader (), new Class<?> []
+        {
+            ISettingsUI.class
+        }, (proxy, method, args) -> this.createSetting (method, args));
+    }
+
+
+    private Object createSetting (final Method method, final Object [] args)
+    {
+        // The label is always the 1st parameter and the initial value the last one
+        final String label = (String) args[0];
+        final MockSetting setting = new MockSetting (this.savedSettings.getOrDefault (label, args[args.length - 1]));
+        this.settings.put (label, setting);
+        return DefaultMock.of (method.getReturnType (), IValueSetting.class.isAssignableFrom (method.getReturnType ()) ? setting : new Object ());
+    }
+
+
+    /** A setting. As in Bitwig, the initial value is reported after the initialisation. */
+    public class MockSetting
+    {
+        private final List<IValueObserver<Object>> observers = new ArrayList<> ();
+        private Object                             value;
+
+
+        MockSetting (final Object value)
+        {
+            this.value = value;
+        }
+
+
+        @SuppressWarnings(
+        {
+            "unchecked",
+            "rawtypes"
+        })
+        public void addValueObserver (final IValueObserver observer)
+        {
+            this.observers.add (observer);
+            MockPush1.this.bitwig.schedule ( () -> observer.update (this.value), 0);
+        }
+
+
+        public void set (final Object newValue)
+        {
+            this.value = newValue;
+            this.observers.forEach (observer -> observer.update (newValue));
+        }
+
+
+        public Object get ()
+        {
+            return this.value;
+        }
+    }
+
+
+    /** The host, provides the time and collects errors. */
+    public class MockHost
+    {
+        public void scheduleTask (final Runnable task, final long delay)
+        {
+            // Buttons measure the real time to correct their long press delay, which does not work
+            // with a simulated time
+            if (!MockPush1.this.isCreatingButton)
+                MockPush1.this.bitwig.schedule (task, delay);
+        }
+
+
+        public void error (final String text)
+        {
+            MockPush1.this.bitwig.getErrors ().add (text);
+        }
+
+
+        public void error (final String text, final Throwable exception)
+        {
+            exception.printStackTrace ();
+            MockPush1.this.bitwig.getErrors ().add (text + " " + exception);
+        }
+
+
+        public List<IDeviceMetadata> getInstrumentMetadata ()
+        {
+            return List.of (DefaultMock.of (IDeviceMetadata.class));
+        }
+
+
+        public List<IDeviceMetadata> getAudioEffectMetadata ()
+        {
+            return List.of (DefaultMock.of (IDeviceMetadata.class));
+        }
+
+
+        public IHwSurfaceFactory createSurfaceFactory (final double width, final double height)
+        {
+            return DefaultMock.of (IHwSurfaceFactory.class, new MockSurfaceFactory ());
+        }
+    }
+
+
+    /** Creates the mock Bitwig model and MIDI ports. */
+    public class MockFactory
+    {
+        public IModel createModel (final Configuration configuration, final ColorManager colorManager, final IValueChanger valueChanger, final Scales scales, final ModelSetup modelSetup)
+        {
+            return new MockModelHolder (colorManager, valueChanger, scales, modelSetup).model;
+        }
+
+
+        public IMidiAccess createMidiAccess ()
+        {
+            return DefaultMock.of (IMidiAccess.class, new MockMidiAccess ());
+        }
+    }
+
+
+    private class MockModelHolder
+    {
+        private final MockModel model;
+
+
+        MockModelHolder (final ColorManager colorManager, final IValueChanger valueChanger, final Scales scales, final ModelSetup modelSetup)
+        {
+            this.model = MockPush1.this.bitwig.new MockModel (MockPush1.this.host, colorManager, valueChanger, scales, modelSetup);
+        }
+    }
+
+
+    /** The MIDI connection to the Push 1. */
+    public class MockMidiAccess
+    {
+        public IMidiOutput createOutput ()
+        {
+            return DefaultMock.of (IMidiOutput.class, new MockMidiOutput ());
+        }
+    }
+
+
+    /** Remembers the last value of each MIDI CC, these are the button lights. */
+    public class MockMidiOutput
+    {
+        public void sendCCEx (final int channel, final int cc, final int value)
+        {
+            MockPush1.this.receivedCCs.put (Integer.valueOf (cc), Integer.valueOf (value));
+        }
+    }
+
+
+    /** Creates the buttons and lights. */
+    public class MockSurfaceFactory
+    {
+        public IHwButton createButton (final int surfaceID, final ButtonID buttonID, final String label)
+        {
+            MockPush1.this.isCreatingButton = true;
+            final MockButton button = new MockButton (MockPush1.this.host, label);
+            MockPush1.this.isCreatingButton = false;
+            return button;
+        }
+
+
+        public IHwLight createLight (final int surfaceID, final OutputID outputID, final IntSupplier supplier, final IntConsumer sendValueConsumer, final IntFunction<ColorEx> stateToColorFunction, final IHwButton button)
+        {
+            final MockLight light = new MockLight (supplier, sendValueConsumer);
+            MockPush1.this.lights.add (light);
+            final IHwLight lightMock = DefaultMock.of (IHwLight.class, light);
+            if (button != null)
+                button.addLight (lightMock);
+            return lightMock;
+        }
+    }
+
+
+    /** A light. Its value is sent if it changed. */
+    public static class MockLight
+    {
+        private final IntSupplier supplier;
+        private final IntConsumer sendValueConsumer;
+        private int               lastValue = Integer.MIN_VALUE;
+
+
+        MockLight (final IntSupplier supplier, final IntConsumer sendValueConsumer)
+        {
+            this.supplier = supplier;
+            this.sendValueConsumer = sendValueConsumer;
+        }
+
+
+        public void update ()
+        {
+            final int value = this.supplier.getAsInt ();
+            if (value == this.lastValue)
+                return;
+            this.lastValue = value;
+            this.sendValueConsumer.accept (value);
+        }
+
+
+        public void forceFlush ()
+        {
+            this.lastValue = Integer.MIN_VALUE;
+        }
+    }
+
+
+    /** A button. Uses the original code, except for the connection to the hardware. */
+    private static class MockButton extends AbstractHwButton
+    {
+        private int control = -1;
+
+
+        MockButton (final IHost host, final String label)
+        {
+            super (host, label);
+        }
+
+
+        @Override
+        public void bind (final TriggerCommand triggerCommand)
+        {
+            this.command = triggerCommand;
+        }
+
+
+        @Override
+        public void bind (final IMidiInput input, final BindType type, final int channel, final int control)
+        {
+            this.control = control;
+        }
+
+
+        @Override
+        public void bind (final IMidiInput input, final BindType type, final int channel, final int control, final int value)
+        {
+            this.control = control;
+        }
+
+
+        @Override
+        public void unbind ()
+        {
+            // Not used
+        }
+
+
+        @Override
+        public void rebind ()
+        {
+            // Not used
+        }
+
+
+        @Override
+        public void setBounds (final double x, final double y, final double width, final double height)
+        {
+            // Not used
+        }
+    }
+}
