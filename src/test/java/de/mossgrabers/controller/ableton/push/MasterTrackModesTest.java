@@ -9,7 +9,6 @@ import de.mossgrabers.framework.mode.Modes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -233,7 +232,6 @@ class MasterTrackModesTest
 
 
     @Test
-    @Disabled("Known limit: toggleCurrentTrackBank forgets the track if the master track is selected")
     @DisplayName("Master, Pan/Send for FX tracks, Volume: restores the previously selected track")
     void volumeRestoresTrackAfterFxTracks ()
     {
@@ -242,6 +240,60 @@ class MasterTrackModesTest
         this.push.press (MASTER, PAN_SEND, VOLUME);
 
         this.assertState (Modes.VOLUME, "Track 3");
+    }
+
+
+    @Test
+    @DisplayName("Master, Pan/Send for FX tracks, Device, Volume: restores the previously selected track")
+    void volumeRestoresTrackAfterFxTracksAndDeviceMode ()
+    {
+        this.needsPanSendForFxTracks ();
+
+        this.push.press (MASTER, PAN_SEND, DEVICE, VOLUME);
+
+        this.assertState (Modes.VOLUME, "Track 3");
+    }
+
+
+    @Test
+    @DisplayName("Master, Pan/Send for FX tracks, Master, Volume: restores the previously selected track")
+    void volumeRestoresTrackAfterMasterTwice ()
+    {
+        this.needsPanSendForFxTracks ();
+
+        this.push.press (MASTER, PAN_SEND, MASTER, VOLUME);
+
+        this.assertState (Modes.VOLUME, "Track 3");
+    }
+
+
+    @Test
+    @DisplayName("FX 2, Master, Volume, Pan/Send for FX tracks: restores the previously selected FX track")
+    void panSendRestoresFxTrackAfterNormalTracks ()
+    {
+        this.needsPanSendForFxTracks ();
+        this.push.press (PAN_SEND);
+        this.bitwig.selectFxTrack (2);
+        this.push.settle ();
+
+        this.push.press (MASTER, VOLUME, PAN_SEND);
+
+        this.assertState (Modes.VOLUME, "FX 2");
+    }
+
+
+    @Test
+    @DisplayName("Another track selected after restoring: Pan/Send and Volume return to that track")
+    void restoredTrackIsNotUsedTwice ()
+    {
+        this.needsPanSendForFxTracks ();
+        this.push.press (MASTER, PAN_SEND, VOLUME);
+        this.bitwig.selectTrack (5);
+        this.push.settle ();
+
+        this.push.press (PAN_SEND, VOLUME);
+
+        this.assertState (Modes.VOLUME, "Track 5");
     }
 
 

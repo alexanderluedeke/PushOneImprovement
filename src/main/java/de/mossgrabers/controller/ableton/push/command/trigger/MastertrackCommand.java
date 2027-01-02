@@ -14,6 +14,8 @@ import de.mossgrabers.framework.featuregroup.ModeManager;
 import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.framework.utils.ButtonEvent;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -43,6 +45,9 @@ public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurfac
     // Only Push 1, null if the master track was not selected with the Master button
     private PreviousTrack previousTrack                 = null;
 
+    // Only Push 1, the tracks to select again when their bank (normal or FX tracks) is shown
+    private final Map<ITrackBank, PreviousTrack> tracksToRestore = new HashMap<> ();
+
 
     /**
      * Constructor.
@@ -62,6 +67,7 @@ public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurfac
             if (!isSelected)
                 this.previousTrack = null;
         });
+        this.model.addTrackBankObserver (this::handleTrackBankChange);
     }
 
 
@@ -154,10 +160,29 @@ public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurfac
             return;
 
         // There is no previous track if the master track was selected in Bitwig
-        final PreviousTrack track = this.previousTrack == null ? new PreviousTrack (this.model.getCurrentTrackBank (), -1, -1) : this.previousTrack;
+        if (this.previousTrack != null)
+            this.tracksToRestore.put (this.previousTrack.bank (), this.previousTrack);
+
+        // The previous track might be in the other bank, it is restored when that one is shown again
+        final ITrackBank bank = this.model.getCurrentTrackBank ();
+        final PreviousTrack track = this.tracksToRestore.getOrDefault (bank, new PreviousTrack (bank, -1, -1));
 
         // Delayed, to select the track after the button command has finished
         this.surface.scheduleTask ( () -> this.selectPreviousTrack (track), 0);
+    }
+
+
+    /**
+     * Push 1: select the track again which was selected before the master track, if Master mode was
+     * left with a switch to the other bank. The model does not remember it in that case.
+     *
+     * @param bank The bank which is shown now, either the normal or the FX tracks
+     */
+    private void handleTrackBankChange (final ITrackBank bank)
+    {
+        final PreviousTrack track = this.tracksToRestore.get (bank);
+        if (track != null)
+            this.surface.scheduleTask ( () -> this.selectPreviousTrack (track), 0);
     }
 
 
@@ -169,6 +194,8 @@ public class MastertrackCommand extends AbstractTriggerCommand<PushControlSurfac
      */
     private void selectPreviousTrack (final PreviousTrack track)
     {
+        this.tracksToRestore.remove (track.bank ());
+
         final ITrackBank bank = this.model.getCurrentTrackBank ();
         if (bank == track.bank () && track.index () >= 0)
         {
