@@ -1,6 +1,6 @@
 ---
 name: proj3ct-release
-description: Publish a GitHub release for a dated integration tag, with the built Bitwig extension and the manual attached and the feature documentation as release notes. Only the user starts it.
+description: Publish a GitHub release for a dated integration tag, with the built Bitwig extension and the documentation PDFs attached and the feature documentation as release notes. Only the user starts it.
 disable-model-invocation: true
 allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git branch --show-current:*), Bash(git log:*), Bash(git show:*), Bash(git diff:*), Bash(git rev-parse:*), Bash(git tag --list:*), Bash(git ls-remote:*), Bash(gh auth status:*), Bash(gh release list:*), Bash(gh release view:*), Bash(shasum:*), Bash(cat:*), Bash(ls:*)
 ---
@@ -60,6 +60,11 @@ Collect:
 - **Controls reference:** whether the tag contains
   `docs/Ableton-Push-Controls.md` (`git ls-tree <tag> docs/`). If it doesn't,
   leave out the *Controls* section below and say so in step 4.
+- **Documentation PDFs:** create them from the tag, in the temporary folder:
+  `../PushOneImprovement-build/build-docs-pdf.sh <tag> <tmp>`. It writes
+  `PushOneImprovement-Features.pdf` and `Ableton-Push-1-Controls.pdf`, and skips
+  a document the tag doesn't contain. If Pandoc or Typst is missing, stop and ask
+  the user to run `! brew install pandoc typst`.
 
 Write the notes to a temporary file outside the repository (`mktemp`), in this
 order:
@@ -75,18 +80,22 @@ Workflow improvements for the **Ableton Push 1**, based on DrivenByMoss <version
    original or an earlier release of this project. Keep only one of them.
 3. Restart Bitwig, or turn the Push controller off and on in the settings.
 
-Optional features are off by default. Turn them on with `Shift + User`.
+<what README.md in the tag says about which features are on by default and where to
+change that; don't write it from memory or copy it from the previous release>
 
 ## Controls
 
 [Push 1 controls reference](https://github.com/alexanderluedeke/PushOneImprovement/blob/<tag>/docs/Ableton-Push-Controls.md):
 what each button and knob does, and where it differs from DrivenByMoss.
+Also below as `Ableton-Push-1-Controls.pdf`.
 
 ## Changes since <previous tag>
 
 <only if there is a previous release, see below>
 
 ## Features
+
+Also below as `PushOneImprovement-Features.pdf`.
 
 <feature documentation>
 ```
@@ -109,19 +118,22 @@ trees instead:
 Show the user, then ask whether to publish:
 
 - tag, commit and title: `PushOneImprovement <date> (based on DrivenByMoss <version>)`
-- the files to upload: `target/PushOneImprovement.bwextension` and, from the tag,
-  `DrivenByMoss-Manual.pdf` (export it with `git show <tag>:DrivenByMoss-Manual.pdf`
-  into the same temporary folder, so it matches the tag and not the working tree)
+- the files to upload: `target/PushOneImprovement.bwextension` and the documentation
+  PDFs from step 3. Give their full paths, so the user can open and check them.
+  Don't upload `DrivenByMoss-Manual.pdf`: it describes the original.
 - the full release notes
 
 The release is public as soon as it's created. Only after the user agrees:
 
 ```sh
-gh release create <tag> target/PushOneImprovement.bwextension <tmp>/DrivenByMoss-Manual.pdf \
+gh release create <tag> target/PushOneImprovement.bwextension \
+  <tmp>/PushOneImprovement-Features.pdf <tmp>/Ableton-Push-1-Controls.pdf \
   --verify-tag --latest \
   --title "PushOneImprovement <date> (based on DrivenByMoss <version>)" \
   --notes-file <tmp>/notes.md
 ```
+
+Leave out a PDF that wasn't created because the tag doesn't contain its document.
 
 Keep the file name `PushOneImprovement.bwextension`: a name with a version or date makes
 users end up with two extensions in their folder instead of replacing one.
