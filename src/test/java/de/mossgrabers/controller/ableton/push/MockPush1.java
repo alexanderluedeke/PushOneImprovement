@@ -59,6 +59,7 @@ class MockPush1
 
 
     private final MockBitwig                         bitwig;
+    private final Map<String, Object>                savedSettings;
     private final Map<String, MockSetting>           settings        = new HashMap<> ();
     private final Map<Integer, Integer>              receivedCCs     = new HashMap<> ();
     private final List<MockLight>                    lights          = new ArrayList<> ();
@@ -74,7 +75,20 @@ class MockPush1
      */
     MockPush1 (final MockBitwig bitwig)
     {
+        this (bitwig, Map.of ());
+    }
+
+
+    /**
+     * Constructor. Starts the controller with settings which were changed before the start.
+     *
+     * @param bitwig The mock Bitwig
+     * @param savedSettings The labels and values of the changed settings
+     */
+    MockPush1 (final MockBitwig bitwig, final Map<String, Object> savedSettings)
+    {
         this.bitwig = bitwig;
+        this.savedSettings = savedSettings;
 
         final ISettingsUI settingsUI = this.createSettings ();
         this.setup = new PushControllerSetup (this.host, DefaultMock.of (ISetupFactory.class, new MockFactory ()), settingsUI, settingsUI, PushVersion.VERSION_1);
@@ -165,7 +179,14 @@ class MockPush1
     }
 
 
-    private int lightValue (final ButtonID buttonID)
+    /**
+     * Get the light of a button as it was sent via MIDI. For the Row 1 and Row 2 buttons this is a
+     * color of the PushColorManager.
+     *
+     * @param buttonID The button
+     * @return The value
+     */
+    int lightValue (final ButtonID buttonID)
     {
         final MockButton button = (MockButton) this.setup.getSurface ().getButton (buttonID);
         final Integer value = this.receivedCCs.get (Integer.valueOf (button.control));
@@ -208,8 +229,9 @@ class MockPush1
     private Object createSetting (final Method method, final Object [] args)
     {
         // The label is always the 1st parameter and the initial value the last one
-        final MockSetting setting = new MockSetting (args[args.length - 1]);
-        this.settings.put ((String) args[0], setting);
+        final String label = (String) args[0];
+        final MockSetting setting = new MockSetting (this.savedSettings.getOrDefault (label, args[args.length - 1]));
+        this.settings.put (label, setting);
         return DefaultMock.of (method.getReturnType (), IValueSetting.class.isAssignableFrom (method.getReturnType ()) ? setting : new Object ());
     }
 
