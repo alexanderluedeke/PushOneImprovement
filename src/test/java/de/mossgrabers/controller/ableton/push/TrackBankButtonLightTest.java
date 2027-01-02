@@ -1,6 +1,7 @@
 package de.mossgrabers.controller.ableton.push;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.mossgrabers.controller.ableton.push.MockPush1.Light;
 import de.mossgrabers.framework.controller.ButtonID;
@@ -84,6 +85,18 @@ class TrackBankButtonLightTest
 
 
     @Test
+    @DisplayName("Press the blinking button: back in Volume mode with the same tracks")
+    void blinkingButtonKeepsTracks ()
+    {
+        this.push.press (DEVICE, VOLUME);
+        this.assertVolumeModeWith ("Track 1");
+
+        this.push.press (PAN_SEND, DEVICE, PAN_SEND);
+        this.assertVolumeModeWith ("FX 1");
+    }
+
+
+    @Test
     @DisplayName("Volume in Device mode of an FX track: back to the normal tracks")
     void volumeLeavesFxTracks ()
     {
@@ -99,6 +112,20 @@ class TrackBankButtonLightTest
     @DisplayName("Shift + Pan/Send: Pan/Send is bright, nothing blinks")
     void nothingBlinksInPanMode ()
     {
+        this.push.hold (ButtonID.SHIFT);
+        this.push.press (PAN_SEND);
+        this.push.release (ButtonID.SHIFT);
+
+        assertEquals (Modes.PAN, this.push.activeMode ());
+        this.assertLights (Light.DIM, Light.BRIGHT);
+    }
+
+
+    @Test
+    @DisplayName("FX tracks, Shift + Pan/Send: Pan/Send is bright, nothing blinks")
+    void nothingBlinksInPanModeWithFxTracks ()
+    {
+        this.push.press (PAN_SEND);
         this.push.hold (ButtonID.SHIFT);
         this.push.press (PAN_SEND);
         this.push.release (ButtonID.SHIFT);
@@ -148,6 +175,17 @@ class TrackBankButtonLightTest
 
 
     @Test
+    @DisplayName("FX tracks, Project Remote: both are dim")
+    void bothAreDimInProjectRemoteWithFxTracks ()
+    {
+        this.push.press (PAN_SEND, PROJECT_REMOTE);
+
+        assertEquals (Modes.USER, this.push.activeMode ());
+        this.assertLights (Light.DIM, Light.DIM);
+    }
+
+
+    @Test
     @DisplayName("Master track selected: both are dim")
     void bothAreDimWithMasterTrack ()
     {
@@ -159,6 +197,19 @@ class TrackBankButtonLightTest
         assertEquals (Modes.DEVICE_PARAMS, this.push.activeMode ());
         assertEquals ("Master", this.bitwig.selectedTrack ());
         this.assertLights (Light.DIM, Light.DIM);
+
+        this.push.press (CLIP);
+        assertEquals (Modes.CLIP, this.push.activeMode ());
+        assertEquals ("Master", this.bitwig.selectedTrack ());
+        this.assertLights (Light.DIM, Light.DIM);
+    }
+
+
+    private void assertVolumeModeWith (final String firstTrack)
+    {
+        assertEquals (Modes.VOLUME, this.push.activeMode ());
+        // The names of the tracks are in row 4
+        assertTrue (this.push.displayRow (4).contains (firstTrack), this.push.displayRow (4));
     }
 
 
