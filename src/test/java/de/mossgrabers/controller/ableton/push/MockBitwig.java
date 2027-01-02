@@ -199,6 +199,18 @@ class MockBitwig
     }
 
 
+    /**
+     * Activate or deactivate a track as with its context menu in Bitwig.
+     *
+     * @param number The number of the track, starts with 1
+     * @param isActivated True to activate it
+     */
+    void setTrackActivated (final int number, final boolean isActivated)
+    {
+        this.tracks.items.get (number - 1).isActivated = isActivated;
+    }
+
+
     boolean isTrackActivated (final int number)
     {
         return this.tracks.items.get (number - 1).isActivated;
