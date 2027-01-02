@@ -1,10 +1,13 @@
-package de.mossgrabers.controller.ableton.push;
+package de.mossgrabers.controller.ableton.push.support;
 
-import de.mossgrabers.controller.ableton.push.MockBitwig.MockModel;
+import de.mossgrabers.controller.ableton.push.PushControllerSetup;
+import de.mossgrabers.controller.ableton.push.PushVersion;
+import de.mossgrabers.controller.ableton.push.support.MockBitwig.MockModel;
 import de.mossgrabers.framework.command.core.ContinuousCommand;
 import de.mossgrabers.framework.command.core.TriggerCommand;
-import de.mossgrabers.framework.configuration.IValueSetting;
+import de.mossgrabers.framework.configuration.Configuration;
 import de.mossgrabers.framework.configuration.ISettingsUI;
+import de.mossgrabers.framework.configuration.IValueSetting;
 import de.mossgrabers.framework.controller.ButtonID;
 import de.mossgrabers.framework.controller.ContinuousID;
 import de.mossgrabers.framework.controller.ISetupFactory;
@@ -19,11 +22,12 @@ import de.mossgrabers.framework.controller.hardware.IHwRelativeKnob;
 import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
 import de.mossgrabers.framework.controller.valuechanger.IValueChanger;
 import de.mossgrabers.framework.controller.valuechanger.RelativeEncoding;
-import de.mossgrabers.framework.configuration.Configuration;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.ModelSetup;
+import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.data.IDeviceMetadata;
+import de.mossgrabers.framework.daw.midi.ArpeggiatorMode;
 import de.mossgrabers.framework.daw.midi.IMidiAccess;
 import de.mossgrabers.framework.daw.midi.IMidiInput;
 import de.mossgrabers.framework.daw.midi.IMidiOutput;
@@ -35,9 +39,11 @@ import de.mossgrabers.framework.utils.ButtonEvent;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
@@ -47,10 +53,10 @@ import java.util.function.IntSupplier;
  * A mock Push 1 which is connected to a mock Bitwig. Buttons can be pressed and the lights of
  * the function buttons can be read. Everything in between is the real controller code.
  */
-class MockPush1
+public class MockPush1
 {
     /** The states of a function button light, as named in CLAUDE.md. */
-    enum Light
+    public enum Light
     {
         OFF,
         DIM,
@@ -62,10 +68,14 @@ class MockPush1
     }
 
 
+    /** The same as in HostImpl. */
+    private static final Set<Capability>             CAPABILITIES    = EnumSet.of (Capability.NOTE_REPEAT_LENGTH, Capability.NOTE_REPEAT_SWING, Capability.NOTE_REPEAT_MODE, Capability.NOTE_REPEAT_OCTAVES, Capability.NOTE_REPEAT_IS_FREE_RUNNING, Capability.NOTE_REPEAT_USE_PRESSURE_TO_VELOCITY, Capability.NOTE_REPEAT_LATCH, Capability.QUANTIZE_INPUT_NOTE_LENGTH, Capability.QUANTIZE_AMOUNT, Capability.CUE_VOLUME, Capability.HAS_SLOT_CHAINS, Capability.HAS_DRUM_DEVICE, Capability.HAS_CROSSFADER, Capability.HAS_DEVICE_LAYERS, Capability.HAS_PINNING, Capability.HAS_PARAMETER_PAGE_SECTION, Capability.HAS_EFFECT_BANK, Capability.HAS_BROWSER_PREVIEW, Capability.MPE_PITCH_RANGE);
+
     private final MockBitwig                         bitwig;
     private final Map<String, Object>                savedSettings;
     private final Map<String, MockSetting>           settings        = new HashMap<> ();
     private final Map<Integer, Integer>              receivedCCs     = new HashMap<> ();
+    private final Map<Integer, Integer>              receivedNotes   = new HashMap<> ();
     private final Map<Integer, String>               displayRows     = new HashMap<> ();
     private final Map<ContinuousID, MockKnob>        knobs           = new HashMap<> ();
     private final List<MockLight>                    lights          = new ArrayList<> ();
@@ -79,7 +89,7 @@ class MockPush1
      *
      * @param bitwig The mock Bitwig
      */
-    MockPush1 (final MockBitwig bitwig)
+    public MockPush1 (final MockBitwig bitwig)
     {
         this (bitwig, Map.of ());
     }
@@ -91,7 +101,7 @@ class MockPush1
      * @param bitwig The mock Bitwig
      * @param savedSettings The labels and values of the changed settings
      */
-    MockPush1 (final MockBitwig bitwig, final Map<String, Object> savedSettings)
+    public MockPush1 (final MockBitwig bitwig, final Map<String, Object> savedSettings)
     {
         this.bitwig = bitwig;
         this.savedSettings = savedSettings;
@@ -110,7 +120,7 @@ class MockPush1
      *
      * @param buttonIDs The buttons
      */
-    void press (final ButtonID... buttonIDs)
+    public void press (final ButtonID... buttonIDs)
     {
         for (final ButtonID buttonID: buttonIDs)
         {
@@ -128,7 +138,7 @@ class MockPush1
      *
      * @param buttonID The button
      */
-    void hold (final ButtonID buttonID)
+    public void hold (final ButtonID buttonID)
     {
         final IHwButton button = this.setup.getSurface ().getButton (buttonID);
         button.trigger (ButtonEvent.DOWN);
@@ -138,7 +148,7 @@ class MockPush1
     }
 
 
-    void release (final ButtonID buttonID)
+    public void release (final ButtonID buttonID)
     {
         this.setup.getSurface ().getButton (buttonID).trigger (ButtonEvent.UP);
         this.settle ();
@@ -150,7 +160,7 @@ class MockPush1
      *
      * @param knobID The knob
      */
-    void touchKnob (final ContinuousID knobID)
+    public void touchKnob (final ContinuousID knobID)
     {
         this.knobs.get (knobID).touchCommand.execute (ButtonEvent.DOWN, 127);
         this.settle ();
@@ -162,14 +172,14 @@ class MockPush1
      *
      * @param knobID The knob
      */
-    void turnKnob (final ContinuousID knobID)
+    public void turnKnob (final ContinuousID knobID)
     {
         this.knobs.get (knobID).command.execute (1);
         this.settle ();
     }
 
 
-    void releaseKnob (final ContinuousID knobID)
+    public void releaseKnob (final ContinuousID knobID)
     {
         this.knobs.get (knobID).touchCommand.execute (ButtonEvent.UP, 0);
         this.settle ();
@@ -182,9 +192,24 @@ class MockPush1
      * @param row The number of the row, 1 to 4
      * @return The 68 characters of the row
      */
-    String displayRow (final int row)
+    public String displayRow (final int row)
     {
         return this.displayRows.getOrDefault (Integer.valueOf (row), "");
+    }
+
+
+    /**
+     * Get the text of a display cell.
+     *
+     * @param row The number of the row, 1 to 4
+     * @param cell The number of the cell, 1 to 8, the same as the knob above it
+     * @return The 8 characters of the cell, without spaces at the end
+     */
+    public String displayCell (final int row, final int cell)
+    {
+        // 2 cells are a block of 17 characters, with a space in between
+        final int start = (cell - 1) / 2 * 17 + (cell - 1) % 2 * 9;
+        return this.displayRow (row).substring (start, start + 8).stripTrailing ();
     }
 
 
@@ -194,7 +219,7 @@ class MockPush1
      * @param label The label of the setting
      * @param value The new value
      */
-    void changeSetting (final String label, final Object value)
+    public void changeSetting (final String label, final Object value)
     {
         final MockSetting setting = this.settings.get (label);
         if (setting == null)
@@ -210,7 +235,7 @@ class MockPush1
      * @param buttonID The button
      * @return The state of the light
      */
-    Light light (final ButtonID buttonID)
+    public Light light (final ButtonID buttonID)
     {
         return Light.values ()[this.lightValue (buttonID)];
     }
@@ -222,7 +247,7 @@ class MockPush1
      * @param buttonID The button
      * @return True if it is off
      */
-    boolean isOff (final ButtonID buttonID)
+    public boolean isOff (final ButtonID buttonID)
     {
         return this.lightValue (buttonID) == 0;
     }
@@ -235,7 +260,7 @@ class MockPush1
      * @param buttonID The button
      * @return The value
      */
-    int lightValue (final ButtonID buttonID)
+    public int lightValue (final ButtonID buttonID)
     {
         final MockButton button = (MockButton) this.setup.getSurface ().getButton (buttonID);
         final Integer value = this.receivedCCs.get (Integer.valueOf (button.control));
@@ -245,7 +270,36 @@ class MockPush1
     }
 
 
-    Modes activeMode ()
+    /**
+     * Get the button ID of a pad.
+     *
+     * @param column The column, 1 to 8 from left to right
+     * @param row The row, 1 to 8 from top to bottom
+     * @return The button ID
+     */
+    public static ButtonID pad (final int column, final int row)
+    {
+        return ButtonID.get (ButtonID.PAD1, (8 - row) * 8 + column - 1);
+    }
+
+
+    /**
+     * Get the light of a pad as it was sent via MIDI, without the blinking.
+     *
+     * @param column The column, 1 to 8 from left to right
+     * @param row The row, 1 to 8 from top to bottom
+     * @return A color of the PushColorManager
+     */
+    public int padLightValue (final int column, final int row)
+    {
+        final Integer value = this.receivedNotes.get (Integer.valueOf (36 + (8 - row) * 8 + column - 1));
+        if (value == null)
+            throw new IllegalStateException ("No light was sent for the pad " + column + "/" + row);
+        return value.intValue ();
+    }
+
+
+    public Modes activeMode ()
     {
         return this.setup.getSurface ().getModeManager ().getActiveID ();
     }
@@ -254,7 +308,7 @@ class MockPush1
     /**
      * Give the controller and Bitwig some time to react. Bitwig calls flush regularly.
      */
-    void settle ()
+    public void settle ()
     {
         for (int i = 0; i < 10; i++)
         {
@@ -336,6 +390,12 @@ class MockPush1
         }
 
 
+        public boolean supports (final Capability capability)
+        {
+            return CAPABILITIES.contains (capability);
+        }
+
+
         public void error (final String text)
         {
             MockPush1.this.bitwig.getErrors ().add (text);
@@ -377,6 +437,12 @@ class MockPush1
         }
 
 
+        public List<ArpeggiatorMode> getArpeggiatorModes ()
+        {
+            return List.of (ArpeggiatorMode.values ());
+        }
+
+
         public IMidiAccess createMidiAccess ()
         {
             return DefaultMock.of (IMidiAccess.class, new MockMidiAccess ());
@@ -406,12 +472,20 @@ class MockPush1
     }
 
 
-    /** Remembers the last value of each MIDI CC, these are the button lights, and the display text. */
+    /** Remembers the last value of each button and pad light and the display text. */
     public class MockMidiOutput
     {
         public void sendCCEx (final int channel, final int cc, final int value)
         {
             MockPush1.this.receivedCCs.put (Integer.valueOf (cc), Integer.valueOf (value));
+        }
+
+
+        public void sendNoteEx (final int channel, final int note, final int velocity)
+        {
+            // The pads, other channels are for blinking
+            if (channel == 0)
+                MockPush1.this.receivedNotes.put (Integer.valueOf (note), Integer.valueOf (velocity));
         }
 
 
@@ -424,7 +498,13 @@ class MockPush1
             final int row = Integer.parseInt (bytes[4], 16) - 0x18 + 1;
             final StringBuilder text = new StringBuilder ();
             for (int i = 8; i < bytes.length - 1; i++)
-                text.append ((char) Integer.parseInt (bytes[i], 16));
+            {
+                final int character = Integer.parseInt (bytes[i], 16);
+                // Not allowed in a MIDI message: the Push 1 ignores it and keeps the old text
+                if (character > 127)
+                    return;
+                text.append ((char) character);
+            }
             MockPush1.this.displayRows.put (Integer.valueOf (row), text.toString ());
         }
     }
