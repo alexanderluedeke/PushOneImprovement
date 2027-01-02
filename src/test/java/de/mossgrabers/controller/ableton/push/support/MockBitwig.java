@@ -1,4 +1,4 @@
-package de.mossgrabers.controller.ableton.push;
+package de.mossgrabers.controller.ableton.push.support;
 
 import de.mossgrabers.framework.controller.color.ColorManager;
 import de.mossgrabers.framework.controller.valuechanger.IValueChanger;
@@ -52,7 +52,7 @@ import java.util.Set;
  * As in Bitwig, a selection is not reported immediately but a moment later. Time is simulated, tests
  * do not have to wait.
  */
-class MockBitwig
+public class MockBitwig
 {
     private static final int  PAGE_SIZE       = 8;
 
@@ -61,7 +61,7 @@ class MockBitwig
 
 
     /** The panels which can be shown and hidden. */
-    enum Panel
+    public enum Panel
     {
         INSPECTOR("inspector"),
         DEVICES("device_panel"),
@@ -115,7 +115,7 @@ class MockBitwig
     private final MockRemote   trackRemote     = new MockRemote ();
 
 
-    MockBitwig (final int numTracks, final int numFxTracks)
+    public MockBitwig (final int numTracks, final int numFxTracks)
     {
         this.tracks = new MockBank ("Track", ChannelType.AUDIO, numTracks, 0);
         // Bitwig counts the position of the FX tracks after all other tracks
@@ -128,19 +128,19 @@ class MockBitwig
      *
      * @param number The number of the track, starts with 1
      */
-    void selectTrack (final int number)
+    public void selectTrack (final int number)
     {
         this.tracks.items.get (number - 1).select ();
     }
 
 
-    void selectFxTrack (final int number)
+    public void selectFxTrack (final int number)
     {
         this.fxTracks.items.get (number - 1).select ();
     }
 
 
-    void selectMasterTrack ()
+    public void selectMasterTrack ()
     {
         this.master.select ();
     }
@@ -151,7 +151,7 @@ class MockBitwig
      *
      * @param volume The text which Bitwig shows, e.g. "-14.4 dB"
      */
-    void setMasterVolume (final String volume)
+    public void setMasterVolume (final String volume)
     {
         this.master.volume = volume;
     }
@@ -163,7 +163,7 @@ class MockBitwig
      *
      * @return True if it was changed
      */
-    boolean wasMasterVolumeChanged ()
+    public boolean wasMasterVolumeChanged ()
     {
         return this.master.wasVolumeChanged;
     }
@@ -172,14 +172,14 @@ class MockBitwig
     /**
      * Mute and solo some track of the project, which one does not matter.
      */
-    void muteAndSoloSomeTrack ()
+    public void muteAndSoloSomeTrack ()
     {
         this.hasMutedTrack = true;
         this.hasSoloedTrack = true;
     }
 
 
-    void renameTrack (final int number, final String name)
+    public void renameTrack (final int number, final String name)
     {
         this.tracks.items.get (number - 1).name = name;
     }
@@ -192,7 +192,7 @@ class MockBitwig
      * @param name The name of the parameter
      * @param value The text which Bitwig shows, e.g. "-14.4 dB"
      */
-    void setProjectRemote (final int number, final String name, final String value)
+    public void setProjectRemote (final int number, final String name, final String value)
     {
         this.projectRemote.set (number, name, value);
     }
@@ -205,7 +205,7 @@ class MockBitwig
      * @param name The name of the parameter
      * @param value The text which Bitwig shows, e.g. "-14.4 dB"
      */
-    void setTrackRemote (final int number, final String name, final String value)
+    public void setTrackRemote (final int number, final String name, final String value)
     {
         this.trackRemote.set (number, name, value);
     }
@@ -216,13 +216,13 @@ class MockBitwig
      *
      * @param number The number of the track, starts with 1
      */
-    void armTrack (final int number)
+    public void armTrack (final int number)
     {
         this.tracks.items.get (number - 1).isRecArm = true;
     }
 
 
-    boolean isTrackArmed (final int number)
+    public boolean isTrackArmed (final int number)
     {
         return this.tracks.items.get (number - 1).isRecArm;
     }
@@ -234,13 +234,13 @@ class MockBitwig
      * @param number The number of the track, starts with 1
      * @param isActivated True to activate it
      */
-    void setTrackActivated (final int number, final boolean isActivated)
+    public void setTrackActivated (final int number, final boolean isActivated)
     {
         this.tracks.items.get (number - 1).isActivated = isActivated;
     }
 
 
-    boolean isTrackActivated (final int number)
+    public boolean isTrackActivated (final int number)
     {
         return this.tracks.items.get (number - 1).isActivated;
     }
@@ -251,7 +251,7 @@ class MockBitwig
      *
      * @return True if it was deleted
      */
-    boolean wasSelectionDeleted ()
+    public boolean wasSelectionDeleted ()
     {
         return this.wasSelectionDeleted;
     }
@@ -262,19 +262,19 @@ class MockBitwig
      *
      * @return The names of the tracks
      */
-    Set<String> getRecordedTracks ()
+    public Set<String> getRecordedTracks ()
     {
         return this.recordedTracks;
     }
 
 
-    boolean hasMutedTrack ()
+    public boolean hasMutedTrack ()
     {
         return this.hasMutedTrack;
     }
 
 
-    boolean hasSoloedTrack ()
+    public boolean hasSoloedTrack ()
     {
         return this.hasSoloedTrack;
     }
@@ -286,7 +286,7 @@ class MockBitwig
      * @param panel The panel
      * @param isVisible True to show it
      */
-    void setPanelVisible (final Panel panel, final boolean isVisible)
+    public void setPanelVisible (final Panel panel, final boolean isVisible)
     {
         if (isVisible)
             this.visiblePanels.add (panel);
@@ -301,7 +301,7 @@ class MockBitwig
      *
      * @param panel The panel
      */
-    void clickPanel (final Panel panel)
+    public void clickPanel (final Panel panel)
     {
         if (!this.visiblePanels.contains (panel))
             throw new IllegalArgumentException ("The panel is hidden: " + panel);
@@ -309,7 +309,7 @@ class MockBitwig
     }
 
 
-    Set<Panel> getVisiblePanels ()
+    public Set<Panel> getVisiblePanels ()
     {
         return this.visiblePanels;
     }
@@ -320,7 +320,7 @@ class MockBitwig
      *
      * @param number The number of devices, up to 8
      */
-    void setDevices (final int number)
+    public void setDevices (final int number)
     {
         this.numDevices = number;
         this.selectedDevice = 1;
@@ -333,7 +333,7 @@ class MockBitwig
      *
      * @return The number of the device, starts with 1
      */
-    int selectedDevice ()
+    public int selectedDevice ()
     {
         return this.selectedDevice;
     }
@@ -344,7 +344,7 @@ class MockBitwig
      *
      * @return True if it is highlighted
      */
-    boolean isDeviceHighlighted ()
+    public boolean isDeviceHighlighted ()
     {
         return this.isDeviceHighlighted;
     }
@@ -363,7 +363,7 @@ class MockBitwig
      *
      * @param hasMute True if there is a muted track
      */
-    void setMutedTrack (final boolean hasMute)
+    public void setMutedTrack (final boolean hasMute)
     {
         this.hasMutedTrack = hasMute;
     }
@@ -374,7 +374,7 @@ class MockBitwig
      *
      * @param hasSolo True if there is a soloed track
      */
-    void setSoloedTrack (final boolean hasSolo)
+    public void setSoloedTrack (final boolean hasSolo)
     {
         this.hasSoloedTrack = hasSolo;
     }
@@ -385,13 +385,13 @@ class MockBitwig
      *
      * @return E.g. "Track 3", "FX 2" or "Master"
      */
-    String selectedTrack ()
+    public String selectedTrack ()
     {
         return this.selected == null ? "none" : this.selected.name;
     }
 
 
-    List<String> getErrors ()
+    public List<String> getErrors ()
     {
         return this.errors;
     }
