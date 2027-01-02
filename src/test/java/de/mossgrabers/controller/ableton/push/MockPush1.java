@@ -23,7 +23,9 @@ import de.mossgrabers.framework.configuration.Configuration;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.ModelSetup;
+import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.data.IDeviceMetadata;
+import de.mossgrabers.framework.daw.midi.ArpeggiatorMode;
 import de.mossgrabers.framework.daw.midi.IMidiAccess;
 import de.mossgrabers.framework.daw.midi.IMidiInput;
 import de.mossgrabers.framework.daw.midi.IMidiOutput;
@@ -35,9 +37,11 @@ import de.mossgrabers.framework.utils.ButtonEvent;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
@@ -61,6 +65,9 @@ class MockPush1
         BRIGHT_BLINKING_FAST
     }
 
+
+    /** The same as in HostImpl. */
+    private static final Set<Capability>             CAPABILITIES    = EnumSet.of (Capability.NOTE_REPEAT_LENGTH, Capability.NOTE_REPEAT_SWING, Capability.NOTE_REPEAT_MODE, Capability.NOTE_REPEAT_OCTAVES, Capability.NOTE_REPEAT_IS_FREE_RUNNING, Capability.NOTE_REPEAT_USE_PRESSURE_TO_VELOCITY, Capability.NOTE_REPEAT_LATCH, Capability.QUANTIZE_INPUT_NOTE_LENGTH, Capability.QUANTIZE_AMOUNT, Capability.CUE_VOLUME, Capability.HAS_SLOT_CHAINS, Capability.HAS_DRUM_DEVICE, Capability.HAS_CROSSFADER, Capability.HAS_DEVICE_LAYERS, Capability.HAS_PINNING, Capability.HAS_PARAMETER_PAGE_SECTION, Capability.HAS_EFFECT_BANK, Capability.HAS_BROWSER_PREVIEW, Capability.MPE_PITCH_RANGE);
 
     private final MockBitwig                         bitwig;
     private final Map<String, Object>                savedSettings;
@@ -336,6 +343,12 @@ class MockPush1
         }
 
 
+        public boolean supports (final Capability capability)
+        {
+            return CAPABILITIES.contains (capability);
+        }
+
+
         public void error (final String text)
         {
             MockPush1.this.bitwig.getErrors ().add (text);
@@ -374,6 +387,12 @@ class MockPush1
         public IModel createModel (final Configuration configuration, final ColorManager colorManager, final IValueChanger valueChanger, final Scales scales, final ModelSetup modelSetup)
         {
             return new MockModelHolder (colorManager, valueChanger, scales, modelSetup).model;
+        }
+
+
+        public List<ArpeggiatorMode> getArpeggiatorModes ()
+        {
+            return List.of (ArpeggiatorMode.values ());
         }
 
 
