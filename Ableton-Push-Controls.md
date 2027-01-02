@@ -4,7 +4,7 @@
 >
 > **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently.
 >
-> **Based on:** DrivenByMoss 26.7.0, PushOneImprovement source tree `54402a8781`.
+> **Based on:** DrivenByMoss 26.7.0, PushOneImprovement source tree `eccdcee191`.
 >
 > **Primary sources:**
 > - [Original PDF in PushOneImprovement](https://github.com/alexanderluedeke/PushOneImprovement/blob/master/DrivenByMoss-Manual.pdf)
