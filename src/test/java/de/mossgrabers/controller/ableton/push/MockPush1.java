@@ -197,6 +197,21 @@ class MockPush1
 
 
     /**
+     * Get the text of a display cell.
+     *
+     * @param row The number of the row, 1 to 4
+     * @param cell The number of the cell, 1 to 8, the same as the knob above it
+     * @return The 8 characters of the cell, without spaces at the end
+     */
+    String displayCell (final int row, final int cell)
+    {
+        // 2 cells are a block of 17 characters, with a space in between
+        final int start = (cell - 1) / 2 * 17 + (cell - 1) % 2 * 9;
+        return this.displayRow (row).substring (start, start + 8).stripTrailing ();
+    }
+
+
+    /**
      * Change a setting as in the controller settings of Bitwig.
      *
      * @param label The label of the setting
@@ -481,7 +496,13 @@ class MockPush1
             final int row = Integer.parseInt (bytes[4], 16) - 0x18 + 1;
             final StringBuilder text = new StringBuilder ();
             for (int i = 8; i < bytes.length - 1; i++)
-                text.append ((char) Integer.parseInt (bytes[i], 16));
+            {
+                final int character = Integer.parseInt (bytes[i], 16);
+                // Not allowed in a MIDI message: the Push 1 ignores it and keeps the old text
+                if (character > 127)
+                    return;
+                text.append ((char) character);
+            }
             MockPush1.this.displayRows.put (Integer.valueOf (row), text.toString ());
         }
     }

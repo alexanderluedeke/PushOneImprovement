@@ -24,6 +24,7 @@ import de.mossgrabers.framework.daw.data.ISlot;
 import de.mossgrabers.framework.daw.data.ISpecificDevice;
 import de.mossgrabers.framework.daw.data.ITrack;
 import de.mossgrabers.framework.daw.data.bank.IMarkerBank;
+import de.mossgrabers.framework.daw.data.bank.IParameterBank;
 import de.mossgrabers.framework.daw.data.bank.ISceneBank;
 import de.mossgrabers.framework.daw.data.bank.ISlotBank;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
@@ -31,6 +32,7 @@ import de.mossgrabers.framework.daw.constants.DeviceID;
 import de.mossgrabers.framework.daw.resource.ChannelType;
 import de.mossgrabers.framework.observer.IItemSelectionObserver;
 import de.mossgrabers.framework.parameter.IFocusedParameter;
+import de.mossgrabers.framework.parameter.IParameter;
 import de.mossgrabers.framework.scale.Scales;
 
 import java.util.ArrayList;
@@ -79,6 +81,9 @@ class MockBitwig
 
     private boolean            wasSelectionDeleted = false;
     private final Set<String>  recordedTracks  = new HashSet<> ();
+
+    private final MockRemote   projectRemote   = new MockRemote ();
+    private final MockRemote   trackRemote     = new MockRemote ();
 
 
     MockBitwig (final int numTracks, final int numFxTracks)
@@ -142,6 +147,38 @@ class MockBitwig
     {
         this.hasMutedTrack = true;
         this.hasSoloedTrack = true;
+    }
+
+
+    void renameTrack (final int number, final String name)
+    {
+        this.tracks.items.get (number - 1).name = name;
+    }
+
+
+    /**
+     * Add a parameter to the remote controls of the project.
+     *
+     * @param number The number of the knob, 1 to 8
+     * @param name The name of the parameter
+     * @param value The text which Bitwig shows, e.g. "-14.4 dB"
+     */
+    void setProjectRemote (final int number, final String name, final String value)
+    {
+        this.projectRemote.set (number, name, value);
+    }
+
+
+    /**
+     * Add a parameter to the remote controls of the track. They are the same for all tracks.
+     *
+     * @param number The number of the knob, 1 to 8
+     * @param name The name of the parameter
+     * @param value The text which Bitwig shows, e.g. "-14.4 dB"
+     */
+    void setTrackRemote (final int number, final String name, final String value)
+    {
+        this.trackRemote.set (number, name, value);
     }
 
 
@@ -258,7 +295,7 @@ class MockBitwig
     /** A track. Used as well for the FX tracks and the master track. */
     public class MockTrack
     {
-        private final String                       name;
+        private String                             name;
         private final ChannelType                  type;
         private final int                          index;
         private final int                          position;
@@ -441,6 +478,12 @@ class MockBitwig
         {
             return MockBitwig.this.selectedTrack ();
         }
+
+
+        public IParameterBank getParameterBank ()
+        {
+            return MockBitwig.this.trackRemote.bank;
+        }
     }
 
 
@@ -513,7 +556,74 @@ class MockBitwig
     }
 
 
-    /** The project, knows only if there are muted and soloed tracks. */
+    /** The 8 remote controls of the project or the track. There is only 1 page. */
+    public static class MockRemote
+    {
+        private final List<IParameter> parameters = new ArrayList<> ();
+        private final IParameterBank   bank       = DefaultMock.of (IParameterBank.class, this);
+
+
+        MockRemote ()
+        {
+            // Parameters which do not exist
+            while (this.parameters.size () < PAGE_SIZE)
+                this.parameters.add (DefaultMock.of (IParameter.class));
+        }
+
+
+        private void set (final int number, final String name, final String value)
+        {
+            this.parameters.set (number - 1, DefaultMock.of (IParameter.class, new MockParameter (name, value)));
+        }
+
+
+        public IParameter getItem (final int index)
+        {
+            return this.parameters.get (index);
+        }
+    }
+
+
+    /** A parameter with a fixed value. */
+    public static class MockParameter
+    {
+        private final String name;
+        private final String value;
+
+
+        MockParameter (final String name, final String value)
+        {
+            this.name = name;
+            this.value = value;
+        }
+
+
+        public boolean doesExist ()
+        {
+            return true;
+        }
+
+
+        public String getName ()
+        {
+            return this.name;
+        }
+
+
+        public String getDisplayedValue ()
+        {
+            return this.value;
+        }
+
+
+        public String getDisplayedValue (final int limit)
+        {
+            return this.value.substring (0, Math.min (limit, this.value.length ()));
+        }
+    }
+
+
+    /** The project with its remote controls. Knows only if there are muted and soloed tracks. */
     public class MockProject
     {
         public boolean hasMute ()
@@ -525,6 +635,12 @@ class MockBitwig
         public boolean hasSolo ()
         {
             return MockBitwig.this.hasSoloedTrack;
+        }
+
+
+        public IParameterBank getParameterBank ()
+        {
+            return MockBitwig.this.projectRemote.bank;
         }
     }
 
