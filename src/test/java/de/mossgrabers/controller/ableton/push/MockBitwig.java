@@ -24,6 +24,7 @@ import de.mossgrabers.framework.daw.data.ISlot;
 import de.mossgrabers.framework.daw.data.ISpecificDevice;
 import de.mossgrabers.framework.daw.data.ITrack;
 import de.mossgrabers.framework.daw.data.bank.IMarkerBank;
+import de.mossgrabers.framework.daw.data.bank.IParameterBank;
 import de.mossgrabers.framework.daw.data.bank.ISceneBank;
 import de.mossgrabers.framework.daw.data.bank.ISlotBank;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
@@ -31,17 +32,20 @@ import de.mossgrabers.framework.daw.constants.DeviceID;
 import de.mossgrabers.framework.daw.resource.ChannelType;
 import de.mossgrabers.framework.observer.IItemSelectionObserver;
 import de.mossgrabers.framework.parameter.IFocusedParameter;
+import de.mossgrabers.framework.parameter.IParameter;
 import de.mossgrabers.framework.scale.Scales;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 
 /**
  * A mock of Bitwig with some tracks, FX tracks and the master track. It is a simplified, working
  * Bitwig, which remembers the selected track. It is not a mock created with a library like Mockito.
- *
+ * <p>
  * As in Bitwig, a selection is not reported immediately but a moment later. Time is simulated, tests
  * do not have to wait.
  */
@@ -74,6 +78,12 @@ class MockBitwig
 
     private boolean            hasMutedTrack   = false;
     private boolean            hasSoloedTrack  = false;
+
+    private boolean            wasSelectionDeleted = false;
+    private final Set<String>  recordedTracks  = new HashSet<> ();
+
+    private final MockRemote   projectRemote   = new MockRemote ();
+    private final MockRemote   trackRemote     = new MockRemote ();
 
 
     MockBitwig (final int numTracks, final int numFxTracks)
@@ -108,12 +118,146 @@ class MockBitwig
 
 
     /**
+     * Set the volume of the master track.
+     *
+     * @param volume The text which Bitwig shows, e.g. "-14.4 dB"
+     */
+    void setMasterVolume (final String volume)
+    {
+        this.master.volume = volume;
+    }
+
+
+    /**
+     * Was the volume of the master track changed with the Push? The mock does not calculate the new
+     * volume, use setMasterVolume for that.
+     *
+     * @return True if it was changed
+     */
+    boolean wasMasterVolumeChanged ()
+    {
+        return this.master.wasVolumeChanged;
+    }
+
+
+    /**
      * Mute and solo some track of the project, which one does not matter.
      */
     void muteAndSoloSomeTrack ()
     {
         this.hasMutedTrack = true;
         this.hasSoloedTrack = true;
+    }
+
+
+    void renameTrack (final int number, final String name)
+    {
+        this.tracks.items.get (number - 1).name = name;
+    }
+
+
+    /**
+     * Add a parameter to the remote controls of the project.
+     *
+     * @param number The number of the knob, 1 to 8
+     * @param name The name of the parameter
+     * @param value The text which Bitwig shows, e.g. "-14.4 dB"
+     */
+    void setProjectRemote (final int number, final String name, final String value)
+    {
+        this.projectRemote.set (number, name, value);
+    }
+
+
+    /**
+     * Add a parameter to the remote controls of the track. They are the same for all tracks.
+     *
+     * @param number The number of the knob, 1 to 8
+     * @param name The name of the parameter
+     * @param value The text which Bitwig shows, e.g. "-14.4 dB"
+     */
+    void setTrackRemote (final int number, final String name, final String value)
+    {
+        this.trackRemote.set (number, name, value);
+    }
+
+
+    /**
+     * Arm a track for recording.
+     *
+     * @param number The number of the track, starts with 1
+     */
+    void armTrack (final int number)
+    {
+        this.tracks.items.get (number - 1).isRecArm = true;
+    }
+
+
+    boolean isTrackArmed (final int number)
+    {
+        return this.tracks.items.get (number - 1).isRecArm;
+    }
+
+
+    /**
+     * Activate or deactivate a track as with its context menu in Bitwig.
+     *
+     * @param number The number of the track, starts with 1
+     * @param isActivated True to activate it
+     */
+    void setTrackActivated (final int number, final boolean isActivated)
+    {
+        this.tracks.items.get (number - 1).isActivated = isActivated;
+    }
+
+
+    boolean isTrackActivated (final int number)
+    {
+        return this.tracks.items.get (number - 1).isActivated;
+    }
+
+
+    /**
+     * Was the selection deleted with the Delete button? The mock does not remove anything.
+     *
+     * @return True if it was deleted
+     */
+    boolean wasSelectionDeleted ()
+    {
+        return this.wasSelectionDeleted;
+    }
+
+
+    /**
+     * Get the tracks on which the recording of a clip was started. The mock does not create the clip.
+     *
+     * @return The names of the tracks
+     */
+    Set<String> getRecordedTracks ()
+    {
+        return this.recordedTracks;
+    }
+
+
+    /**
+     * Mute some track of the project or unmute all, which one does not matter.
+     *
+     * @param hasMute True if there is a muted track
+     */
+    void setMutedTrack (final boolean hasMute)
+    {
+        this.hasMutedTrack = hasMute;
+    }
+
+
+    /**
+     * Solo some track of the project or unsolo all, which one does not matter.
+     *
+     * @param hasSolo True if there is a soloed track
+     */
+    void setSoloedTrack (final boolean hasSolo)
+    {
+        this.hasSoloedTrack = hasSolo;
     }
 
 
@@ -185,11 +329,16 @@ class MockBitwig
     /** A track. Used as well for the FX tracks and the master track. */
     public class MockTrack
     {
-        private final String                       name;
+        private String                             name;
         private final ChannelType                  type;
         private final int                          index;
         private final int                          position;
         private final List<IItemSelectionObserver> observers = new ArrayList<> ();
+        private String                             volume           = "";
+        private boolean                            wasVolumeChanged = false;
+        private boolean                            isActivated      = true;
+        private boolean                            isRecArm         = false;
+        private final ISlotBank                    slotBank         = DefaultMock.of (ISlotBank.class, new MockSlotBank ());
 
 
         MockTrack (final String name, final ChannelType type, final int index, final int position)
@@ -209,7 +358,31 @@ class MockBitwig
 
         public boolean isActivated ()
         {
-            return true;
+            return this.isActivated;
+        }
+
+
+        public void setIsActivated (final boolean value)
+        {
+            this.isActivated = value;
+        }
+
+
+        public boolean isRecArm ()
+        {
+            return this.isRecArm;
+        }
+
+
+        public void setRecArm (final boolean value)
+        {
+            this.isRecArm = value;
+        }
+
+
+        public ISlotBank getSlotBank ()
+        {
+            return this.slotBank;
         }
 
 
@@ -234,6 +407,24 @@ class MockBitwig
         public int getPosition ()
         {
             return this.position;
+        }
+
+
+        public String getVolumeStr ()
+        {
+            return this.volume;
+        }
+
+
+        public String getVolumeStr (final int limit)
+        {
+            return this.volume.substring (0, Math.min (limit, this.volume.length ()));
+        }
+
+
+        public void changeVolume (final int control)
+        {
+            this.wasVolumeChanged = true;
         }
 
 
@@ -263,6 +454,39 @@ class MockBitwig
     }
 
 
+    /** The clip slots of a track, all of them are empty. */
+    public static class MockSlotBank
+    {
+        private final ISlot slot = DefaultMock.of (ISlot.class, new MockSlot ());
+
+
+        public ISlot getItem (final int index)
+        {
+            return this.slot;
+        }
+    }
+
+
+    /** An empty clip slot. */
+    public static class MockSlot
+    {
+        public boolean doesExist ()
+        {
+            return true;
+        }
+    }
+
+
+    /** The application, knows only if something was deleted. */
+    public class MockApplication
+    {
+        public void deleteSelection ()
+        {
+            MockBitwig.this.wasSelectionDeleted = true;
+        }
+    }
+
+
     /** The track which is selected, whichever it is. */
     public class MockCursorTrack
     {
@@ -287,6 +511,12 @@ class MockBitwig
         public String getName ()
         {
             return MockBitwig.this.selectedTrack ();
+        }
+
+
+        public IParameterBank getParameterBank ()
+        {
+            return MockBitwig.this.trackRemote.bank;
         }
     }
 
@@ -360,7 +590,74 @@ class MockBitwig
     }
 
 
-    /** The project, knows only if there are muted and soloed tracks. */
+    /** The 8 remote controls of the project or the track. There is only 1 page. */
+    public static class MockRemote
+    {
+        private final List<IParameter> parameters = new ArrayList<> ();
+        private final IParameterBank   bank       = DefaultMock.of (IParameterBank.class, this);
+
+
+        MockRemote ()
+        {
+            // Parameters which do not exist
+            while (this.parameters.size () < PAGE_SIZE)
+                this.parameters.add (DefaultMock.of (IParameter.class));
+        }
+
+
+        private void set (final int number, final String name, final String value)
+        {
+            this.parameters.set (number - 1, DefaultMock.of (IParameter.class, new MockParameter (name, value)));
+        }
+
+
+        public IParameter getItem (final int index)
+        {
+            return this.parameters.get (index);
+        }
+    }
+
+
+    /** A parameter with a fixed value. */
+    public static class MockParameter
+    {
+        private final String name;
+        private final String value;
+
+
+        MockParameter (final String name, final String value)
+        {
+            this.name = name;
+            this.value = value;
+        }
+
+
+        public boolean doesExist ()
+        {
+            return true;
+        }
+
+
+        public String getName ()
+        {
+            return this.name;
+        }
+
+
+        public String getDisplayedValue ()
+        {
+            return this.value;
+        }
+
+
+        public String getDisplayedValue (final int limit)
+        {
+            return this.value.substring (0, Math.min (limit, this.value.length ()));
+        }
+    }
+
+
+    /** The project with its remote controls. Knows only if there are muted and soloed tracks. */
     public class MockProject
     {
         public boolean hasMute ()
@@ -373,6 +670,24 @@ class MockBitwig
         {
             return MockBitwig.this.hasSoloedTrack;
         }
+
+
+        public void clearMute ()
+        {
+            MockBitwig.this.hasMutedTrack = false;
+        }
+
+
+        public void clearSolo ()
+        {
+            MockBitwig.this.hasSoloedTrack = false;
+        }
+
+
+        public IParameterBank getParameterBank ()
+        {
+            return MockBitwig.this.projectRemote.bank;
+        }
     }
 
 
@@ -383,7 +698,7 @@ class MockBitwig
         {
             super (modelSetup, new DataSetup (host, valueChanger, colorManager), scales);
 
-            this.application = DefaultMock.of (IApplication.class);
+            this.application = DefaultMock.of (IApplication.class, new MockApplication ());
             this.mixer = DefaultMock.of (IMixer.class);
             this.transport = DefaultMock.of (ITransport.class);
             this.groove = DefaultMock.of (IGroove.class);
@@ -458,7 +773,7 @@ class MockBitwig
         @Override
         public void recordNoteClip (final ITrack track, final ISlot slot)
         {
-            // Not used
+            MockBitwig.this.recordedTracks.add (track.getName ());
         }
 
 
