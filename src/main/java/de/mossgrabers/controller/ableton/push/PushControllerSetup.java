@@ -1137,7 +1137,10 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
         surface.getMidiOutput ().sendSysex (DeviceInquiry.createQuery ());
 
         if (this.pushVersion == PushVersion.VERSION_1)
+        {
             this.configuration.setLockState (LockState.MUTE);
+            this.configuration.getStartMode ().activate (surface.getModeManager ());
+        }
         else
             surface.updateColorPalette ();
     }

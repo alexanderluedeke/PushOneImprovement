@@ -351,6 +351,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     private LockState             lockState                   = LockState.OFF;
     private boolean               isScenesClipView;
     private boolean               panelsFollowMode            = true;
+    private StartMode             startMode                   = StartMode.TRACK;
 
     /** What does the ribbon send? **/
     private int                   ribbonMode                  = RIBBON_MODE_PITCH;
@@ -475,7 +476,10 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
         // PushOneImprovement (Push 1), created first to show the section at the top
 
         if (this.pushVersion == PushVersion.VERSION_1)
+        {
             globalSettings.getEnumSetting ("Panels follow the Push mode", CATEGORY_PUSH_ONE_IMPROVEMENT, ON_OFF_OPTIONS, ON_OFF_OPTIONS[1]).addValueObserver (value -> this.panelsFollowMode = ON_OFF_OPTIONS[1].equals (value));
+            globalSettings.getEnumSetting ("Mode after start", CATEGORY_PUSH_ONE_IMPROVEMENT, StartMode.getLabels (), StartMode.TRACK.getLabel ()).addValueObserver (value -> this.startMode = StartMode.lookup (value));
+        }
 
         // ----------------------------------------------------------------
         // Scale
@@ -874,6 +878,17 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     public boolean isPanelsFollowMode ()
     {
         return this.pushVersion == PushVersion.VERSION_1 && this.panelsFollowMode;
+    }
+
+
+    /**
+     * Get the mode to activate after the controller has started. Push 1 only.
+     *
+     * @return The mode
+     */
+    public StartMode getStartMode ()
+    {
+        return this.startMode;
     }
 
 
