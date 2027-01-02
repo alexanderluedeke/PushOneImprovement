@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.mossgrabers.controller.ableton.push.controller.PushColorManager;
+import de.mossgrabers.controller.ableton.push.support.MockBitwig;
+import de.mossgrabers.controller.ableton.push.support.MockPush1;
 import de.mossgrabers.framework.controller.ButtonID;
 import de.mossgrabers.framework.mode.Modes;
 
