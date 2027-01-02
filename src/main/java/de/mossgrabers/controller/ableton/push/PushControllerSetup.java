@@ -1264,8 +1264,22 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     }
 
 
+    /**
+     * Push 1: the Mute and Solo buttons have no function in Track and Project Remote.
+     *
+     * @return True if they have no function
+     */
+    private boolean isMuteSoloWithoutFunction ()
+    {
+        return this.pushVersion == PushVersion.VERSION_1 && this.getSurface ().getModeManager ().isActive (Modes.USER);
+    }
+
+
     private int getMuteLedState ()
     {
+        if (this.isMuteSoloWithoutFunction ())
+            return MUTE_SOLO_LED_OFF;
+
         // The active mode always takes precedence over the project's mute state.
         if (this.configuration.getLockState () == LockState.MUTE)
             return MUTE_SOLO_LED_STEADY;
@@ -1276,6 +1290,9 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
 
     private int getSoloLedState ()
     {
+        if (this.isMuteSoloWithoutFunction ())
+            return MUTE_SOLO_LED_OFF;
+
         // The active mode always takes precedence over the project's solo state.
         if (this.configuration.getLockState () == LockState.SOLO)
             return MUTE_SOLO_LED_STEADY;
