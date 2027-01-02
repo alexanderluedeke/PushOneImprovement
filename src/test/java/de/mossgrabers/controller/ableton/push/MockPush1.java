@@ -73,6 +73,7 @@ class MockPush1
     private final Map<String, Object>                savedSettings;
     private final Map<String, MockSetting>           settings        = new HashMap<> ();
     private final Map<Integer, Integer>              receivedCCs     = new HashMap<> ();
+    private final Map<Integer, Integer>              receivedNotes   = new HashMap<> ();
     private final Map<Integer, String>               displayRows     = new HashMap<> ();
     private final Map<ContinuousID, MockKnob>        knobs           = new HashMap<> ();
     private final List<MockLight>                    lights          = new ArrayList<> ();
@@ -252,6 +253,35 @@ class MockPush1
     }
 
 
+    /**
+     * Get the button ID of a pad.
+     *
+     * @param column The column, 1 to 8 from left to right
+     * @param row The row, 1 to 8 from top to bottom
+     * @return The button ID
+     */
+    static ButtonID pad (final int column, final int row)
+    {
+        return ButtonID.get (ButtonID.PAD1, (8 - row) * 8 + column - 1);
+    }
+
+
+    /**
+     * Get the light of a pad as it was sent via MIDI, without the blinking.
+     *
+     * @param column The column, 1 to 8 from left to right
+     * @param row The row, 1 to 8 from top to bottom
+     * @return A color of the PushColorManager
+     */
+    int padLightValue (final int column, final int row)
+    {
+        final Integer value = this.receivedNotes.get (Integer.valueOf (36 + (8 - row) * 8 + column - 1));
+        if (value == null)
+            throw new IllegalStateException ("No light was sent for the pad " + column + "/" + row);
+        return value.intValue ();
+    }
+
+
     Modes activeMode ()
     {
         return this.setup.getSurface ().getModeManager ().getActiveID ();
@@ -425,12 +455,20 @@ class MockPush1
     }
 
 
-    /** Remembers the last value of each MIDI CC, these are the button lights, and the display text. */
+    /** Remembers the last value of each button and pad light and the display text. */
     public class MockMidiOutput
     {
         public void sendCCEx (final int channel, final int cc, final int value)
         {
             MockPush1.this.receivedCCs.put (Integer.valueOf (cc), Integer.valueOf (value));
+        }
+
+
+        public void sendNoteEx (final int channel, final int note, final int velocity)
+        {
+            // The pads, other channels are for blinking
+            if (channel == 0)
+                MockPush1.this.receivedNotes.put (Integer.valueOf (note), Integer.valueOf (velocity));
         }
 
 

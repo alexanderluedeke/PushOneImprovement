@@ -34,8 +34,10 @@ import de.mossgrabers.framework.parameter.IFocusedParameter;
 import de.mossgrabers.framework.scale.Scales;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 
 /**
@@ -74,6 +76,9 @@ class MockBitwig
 
     private boolean            hasMutedTrack   = false;
     private boolean            hasSoloedTrack  = false;
+
+    private boolean            wasSelectionDeleted = false;
+    private final Set<String>  recordedTracks  = new HashSet<> ();
 
 
     MockBitwig (final int numTracks, final int numFxTracks)
@@ -137,6 +142,51 @@ class MockBitwig
     {
         this.hasMutedTrack = true;
         this.hasSoloedTrack = true;
+    }
+
+
+    /**
+     * Arm a track for recording.
+     *
+     * @param number The number of the track, starts with 1
+     */
+    void armTrack (final int number)
+    {
+        this.tracks.items.get (number - 1).isRecArm = true;
+    }
+
+
+    boolean isTrackArmed (final int number)
+    {
+        return this.tracks.items.get (number - 1).isRecArm;
+    }
+
+
+    boolean isTrackActivated (final int number)
+    {
+        return this.tracks.items.get (number - 1).isActivated;
+    }
+
+
+    /**
+     * Was the selection deleted with the Delete button? The mock does not remove anything.
+     *
+     * @return True if it was deleted
+     */
+    boolean wasSelectionDeleted ()
+    {
+        return this.wasSelectionDeleted;
+    }
+
+
+    /**
+     * Get the tracks on which the recording of a clip was started. The mock does not create the clip.
+     *
+     * @return The names of the tracks
+     */
+    Set<String> getRecordedTracks ()
+    {
+        return this.recordedTracks;
     }
 
 
@@ -215,6 +265,9 @@ class MockBitwig
         private final List<IItemSelectionObserver> observers = new ArrayList<> ();
         private String                             volume           = "";
         private boolean                            wasVolumeChanged = false;
+        private boolean                            isActivated      = true;
+        private boolean                            isRecArm         = false;
+        private final ISlotBank                    slotBank         = DefaultMock.of (ISlotBank.class, new MockSlotBank ());
 
 
         MockTrack (final String name, final ChannelType type, final int index, final int position)
@@ -234,7 +287,31 @@ class MockBitwig
 
         public boolean isActivated ()
         {
-            return true;
+            return this.isActivated;
+        }
+
+
+        public void setIsActivated (final boolean value)
+        {
+            this.isActivated = value;
+        }
+
+
+        public boolean isRecArm ()
+        {
+            return this.isRecArm;
+        }
+
+
+        public void setRecArm (final boolean value)
+        {
+            this.isRecArm = value;
+        }
+
+
+        public ISlotBank getSlotBank ()
+        {
+            return this.slotBank;
         }
 
 
@@ -302,6 +379,39 @@ class MockBitwig
         {
             // An observer might add further ones
             List.copyOf (this.observers).forEach (observer -> observer.call (this.index, isSelected));
+        }
+    }
+
+
+    /** The clip slots of a track, all of them are empty. */
+    public static class MockSlotBank
+    {
+        private final ISlot slot = DefaultMock.of (ISlot.class, new MockSlot ());
+
+
+        public ISlot getItem (final int index)
+        {
+            return this.slot;
+        }
+    }
+
+
+    /** An empty clip slot. */
+    public static class MockSlot
+    {
+        public boolean doesExist ()
+        {
+            return true;
+        }
+    }
+
+
+    /** The application, knows only if something was deleted. */
+    public class MockApplication
+    {
+        public void deleteSelection ()
+        {
+            MockBitwig.this.wasSelectionDeleted = true;
         }
     }
 
@@ -426,7 +536,7 @@ class MockBitwig
         {
             super (modelSetup, new DataSetup (host, valueChanger, colorManager), scales);
 
-            this.application = DefaultMock.of (IApplication.class);
+            this.application = DefaultMock.of (IApplication.class, new MockApplication ());
             this.mixer = DefaultMock.of (IMixer.class);
             this.transport = DefaultMock.of (ITransport.class);
             this.groove = DefaultMock.of (IGroove.class);
@@ -501,7 +611,7 @@ class MockBitwig
         @Override
         public void recordNoteClip (final ITrack track, final ISlot slot)
         {
-            // Not used
+            MockBitwig.this.recordedTracks.add (track.getName ());
         }
 
 
