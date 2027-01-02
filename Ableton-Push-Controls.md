@@ -4,7 +4,7 @@
 >
 > **PushOneImprovement notes:** The text describes the original DrivenByMoss. Notes marked **PushOneImprovement** show where this project behaves differently.
 >
-> **Based on:** DrivenByMoss 26.7.0, PushOneImprovement source tree `5203dda5d2`.
+> **Based on:** DrivenByMoss 26.7.0, PushOneImprovement source tree `54402a8781`.
 >
 > **Primary sources:**
 > - [Original PDF in PushOneImprovement](https://github.com/alexanderluedeke/PushOneImprovement/blob/master/DrivenByMoss-Manual.pdf)
@@ -92,7 +92,7 @@ Push 1 has dedicated `Volume`, `Pan & Send` and `Track` buttons, two small navig
 | `Shift + Note Repeat + Scene button` | Changes the note-repeat note length. |
 | `Select + Note Repeat` | Toggles Fill Mode. |
 | `Accent` | Enables the accent/fixed-velocity behaviour in Play and Sequencer modes. Long-press to change the fixed accent value. |
-| `Scale` | Activates or deactivates Scale mode. **PushOneImprovement:** `Scale` opens Track Remote and stays there, and `Shift + Scale` activates or deactivates Scale mode. While the master track is selected, `Scale` then does nothing. |
+| `Scale` | Activates or deactivates Scale mode. **PushOneImprovement:** `Scale` opens Track Remote and stays there, and `Shift + Scale` activates Scale mode. To leave Scale mode, press and release `Shift`, or press another mode button. While the master track is selected, `Scale` then does nothing. |
 | `Shift + Touchstrip` | Opens the touch-strip configuration. The strip can send pitch bend, a MIDI CC, or a mixed mode. In mixed mode, upward movement sends pitch bend and downward movement sends the selected MIDI CC. |
 | `Shift + Track` | Toggles VU meters on/off. |
 | Hold `Master` | Opens a screen for toggling perspectives and panels. |
