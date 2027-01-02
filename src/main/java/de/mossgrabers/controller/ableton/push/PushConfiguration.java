@@ -154,6 +154,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     /** Use ribbon for changing the note repeat length. */
     public static final int         NOTE_REPEAT_LENGTH              = 2;
 
+    private static final String     CATEGORY_PUSH_ONE_IMPROVEMENT   = "PushOneImprovement";
     private static final String     CATEGORY_RIBBON                 = "Ribbon";
     private static final String     CATEGORY_AUDIO                  = "Audio Interface";
     private static final String     CATEGORY_COLORS                 = "Display Colors";
@@ -349,6 +350,7 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
 
     private LockState             lockState                   = LockState.OFF;
     private boolean               isScenesClipView;
+    private boolean               panelsFollowMode            = true;
 
     /** What does the ribbon send? **/
     private int                   ribbonMode                  = RIBBON_MODE_PITCH;
@@ -469,6 +471,12 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     @Override
     public void init (final ISettingsUI globalSettings, final ISettingsUI documentSettings)
     {
+        // ----------------------------------------------------------------
+        // PushOneImprovement (Push 1), created first to show the section at the top
+
+        if (this.pushVersion == PushVersion.VERSION_1)
+            globalSettings.getEnumSetting ("Panels follow the Push mode", CATEGORY_PUSH_ONE_IMPROVEMENT, ON_OFF_OPTIONS, ON_OFF_OPTIONS[1]).addValueObserver (value -> this.panelsFollowMode = ON_OFF_OPTIONS[1].equals (value));
+
         // ----------------------------------------------------------------
         // Scale
 
@@ -855,6 +863,17 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
     public void setPadThresholdPush1 (final int padThreshold)
     {
         this.padThresholdPush1 = padThreshold;
+    }
+
+
+    /**
+     * Should panels in Bitwig be shown and hidden depending on the active mode? Push 1 only.
+     *
+     * @return True if enabled
+     */
+    public boolean isPanelsFollowMode ()
+    {
+        return this.pushVersion == PushVersion.VERSION_1 && this.panelsFollowMode;
     }
 
 
