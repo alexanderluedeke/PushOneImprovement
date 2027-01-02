@@ -240,6 +240,28 @@ class MockBitwig
 
 
     /**
+     * Mute some track of the project or unmute all, which one does not matter.
+     *
+     * @param hasMute True if there is a muted track
+     */
+    void setMutedTrack (final boolean hasMute)
+    {
+        this.hasMutedTrack = hasMute;
+    }
+
+
+    /**
+     * Solo some track of the project or unsolo all, which one does not matter.
+     *
+     * @param hasSolo True if there is a soloed track
+     */
+    void setSoloedTrack (final boolean hasSolo)
+    {
+        this.hasSoloedTrack = hasSolo;
+    }
+
+
+    /**
      * Get the name of the selected track.
      *
      * @return E.g. "Track 3", "FX 2" or "Master"
@@ -647,6 +669,18 @@ class MockBitwig
         public boolean hasSolo ()
         {
             return MockBitwig.this.hasSoloedTrack;
+        }
+
+
+        public void clearMute ()
+        {
+            MockBitwig.this.hasMutedTrack = false;
+        }
+
+
+        public void clearSolo ()
+        {
+            MockBitwig.this.hasSoloedTrack = false;
         }
 
 
