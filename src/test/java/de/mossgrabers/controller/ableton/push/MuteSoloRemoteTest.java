@@ -1,6 +1,8 @@
 package de.mossgrabers.controller.ableton.push;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.mossgrabers.controller.ableton.push.MockPush1.Light;
 import de.mossgrabers.framework.controller.ButtonID;
@@ -93,6 +95,26 @@ class MuteSoloRemoteTest
 
 
     @Test
+    @DisplayName("Track Remote: Select + Mute and Select + Solo clear all mutes and solos")
+    void selectClearsInTrackRemote ()
+    {
+        this.push.press (TRACK_REMOTE);
+
+        this.assertSelectClearsMuteAndSolo ();
+    }
+
+
+    @Test
+    @DisplayName("Project Remote: Select + Mute and Select + Solo clear all mutes and solos")
+    void selectClearsInProjectRemote ()
+    {
+        this.push.press (PROJECT_REMOTE);
+
+        this.assertSelectClearsMuteAndSolo ();
+    }
+
+
+    @Test
     @DisplayName("Master mode: Mute and Solo can be selected")
     void workInMasterMode ()
     {
@@ -102,6 +124,31 @@ class MuteSoloRemoteTest
 
         this.push.press (MUTE);
         this.assertMuteSolo (Light.BRIGHT, Light.BRIGHT_BLINKING_SLOWLY);
+    }
+
+
+    private void assertSelectClearsMuteAndSolo ()
+    {
+        assertEquals (Modes.USER, this.push.activeMode ());
+
+        this.pressWithSelect (MUTE);
+        assertFalse (this.bitwig.hasMutedTrack ());
+        assertTrue (this.bitwig.hasSoloedTrack ());
+
+        this.pressWithSelect (SOLO);
+        assertFalse (this.bitwig.hasSoloedTrack ());
+
+        // Mute is still selected
+        this.push.press (VOLUME);
+        this.assertMuteSolo (Light.BRIGHT, Light.OFF);
+    }
+
+
+    private void pressWithSelect (final ButtonID buttonID)
+    {
+        this.push.hold (ButtonID.SELECT);
+        this.push.press (buttonID);
+        this.push.release (ButtonID.SELECT);
     }
 
 
