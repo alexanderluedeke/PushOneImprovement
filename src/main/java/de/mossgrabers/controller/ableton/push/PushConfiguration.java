@@ -644,6 +644,17 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
 
 
     /**
+     * Does the Scale button open the Track Remote parameters? Always the case on Push 1.
+     *
+     * @return True if enabled
+     */
+    public boolean isScaleButtonTrackRemoteEnabled ()
+    {
+        return this.pushVersion == PushVersion.VERSION_1;
+    }
+
+
+    /**
      * Change the pad threshold.
      *
      * @param control The control value
