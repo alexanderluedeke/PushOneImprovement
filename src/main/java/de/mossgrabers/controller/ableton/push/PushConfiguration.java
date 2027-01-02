@@ -793,6 +793,17 @@ public class PushConfiguration extends AbstractConfiguration implements IGraphic
 
 
     /**
+     * Is the Pan/Send button assigned to the FX-track volume bank? Always the case on Push 1.
+     *
+     * @return True if the button opens the FX-track volume bank
+     */
+    public boolean isPanSendButtonFxVolumeEnabled ()
+    {
+        return this.pushVersion == PushVersion.VERSION_1;
+    }
+
+
+    /**
      * Get the velocity curve.
      *
      * @return The index of the velocity curve
