@@ -25,12 +25,24 @@ import com.bitwig.extension.controller.api.ControllerHost;
  */
 public class Push1ControllerExtensionDefinition extends AbstractControllerExtensionDefinition<PushControlSurface, PushConfiguration>
 {
+    private static final String CONTROLS_REFERENCE_URL = "https://github.com/alexanderluedeke/PushOneImprovement/blob/integration/docs/Ableton-Push-Controls.md";
+
+
     /**
      * Constructor.
      */
     public Push1ControllerExtensionDefinition ()
     {
         super (new Push1ControllerDefinition ());
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public String getHelpFilePath ()
+    {
+        // The Push 1 controls reference instead of the DrivenByMoss manual
+        return CONTROLS_REFERENCE_URL;
     }
 
 
