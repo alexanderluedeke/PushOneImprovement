@@ -79,6 +79,7 @@ Push 1 has dedicated `Volume`, `Pan & Send` and `Track` buttons, two small navig
 | `Double (Loop)` | Duplicates the content inside the selected clip; it does not duplicate the clip itself. |
 | `Undo` | Undoes the last action. `Shift + Undo` performs Redo. |
 | `Delete` | Performs the normal delete action. Holding it while touching an encoder resets that value to its default in all modes. Other Delete combinations are mode-dependent. |
+| `Shift + Delete` | **PushOneImprovement:** deactivates the selected track, or activates it again. Only in Track and Volume mode, in other modes it does nothing. |
 
 ### Metronome, note repeat and performance controls
 
@@ -290,6 +291,7 @@ These are context-specific actions that are useful to keep alongside the general
 | **Track navigation** | Flat mode displays all tracks; hierarchical mode shows groups/folders and lets you enter/leave them with the track-select buttons. |
 | **Double click PLAY returns to zero** | Enables/disables moving the play cursor to the start of the song with a double-click on `Play`. |
 | **Flip arranger and clip record/automation** | Swaps the normal and `Shift` functions of Record and Automation. |
+| **Mode after start** | **PushOneImprovement:** selects the mode which is opened when the controller starts: *Track* (default), *Volume*, *Device*, *Clip*, *Track Remote* or *Project Remote*. If the master track is selected at the start, Master mode is opened instead. |
 
 ## 8. Important qualifications
 
