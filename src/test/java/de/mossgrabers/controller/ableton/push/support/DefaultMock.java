@@ -1,4 +1,4 @@
-package de.mossgrabers.controller.ableton.push;
+package de.mossgrabers.controller.ableton.push.support;
 
 import de.mossgrabers.framework.controller.color.ColorEx;
 
