@@ -53,6 +53,10 @@ public class ScalesCommand extends AbstractTriggerCommand<PushControlSurface, Pu
                 return;
             }
 
+            // The master track has no track remotes, only the project remotes
+            if (this.model.getMasterTrack ().isSelected ())
+                return;
+
             final UserMode userMode = (UserMode) modeManager.get (Modes.USER);
             if (!modeManager.isActive (Modes.USER))
                 modeManager.setTemporary (Modes.USER);
